@@ -3073,10 +3073,15 @@
     function cleanClientCalendarPostTitle(post) {
       if (!post) return 'Objava';
       const rawTitle = (post.title || '').trim();
-      const strippedTitle = stripClientTrailingFormatSuffix(rawTitle);
       const normPillar = normalizeClientPillarName(post.pillar);
+
+      if (post.custom_title && rawTitle) {
+        return rawTitle;
+      }
+
+      const strippedTitle = stripClientTrailingFormatSuffix(rawTitle);
       const normStrippedTitle = normalizeClientPillarName(strippedTitle);
-      const hasLinkedContent = !!(post.linked_id || post.script_id || post.idea_id);
+      const hasLinkedScript = !!(post.script_id || (post.linked_id && post.linked_id.startsWith('script_')));
 
       if (!rawTitle) {
         return normPillar || 'Objava';
@@ -3084,7 +3089,7 @@
       if (CLIENT_OFFICIAL_PILLAR_MAP[strippedTitle.toLowerCase()] || (normPillar && normStrippedTitle.toLowerCase() === normPillar.toLowerCase())) {
         return normPillar || normStrippedTitle;
       }
-      if (!hasLinkedContent && strippedTitle !== rawTitle && normPillar) {
+      if (!hasLinkedScript && strippedTitle !== rawTitle && normPillar) {
         return normPillar;
       }
       return strippedTitle || rawTitle;
@@ -3110,7 +3115,9 @@
         const normPillar = normalizeClientPillarName(
           p.pillar || (CLIENT_OFFICIAL_PILLAR_MAP[strippedRawTitle.toLowerCase()] ? strippedRawTitle : '')
         );
-        const linkKey = p.linked_id || (p.script_id ? 'script_' + p.script_id : (p.idea_id ? 'idea_' + p.idea_id : ''));
+        const linkKey = (p.linked_id && p.linked_id.startsWith('script_'))
+          ? p.linked_id
+          : (p.script_id ? 'script_' + p.script_id : '');
         const recTitleKey = p.recurrence_id && strippedRawTitle
           ? `${p.recurrence_id}::${strippedRawTitle.toLowerCase()}`
           : '';
@@ -3118,7 +3125,7 @@
           (normPillar && strippedRawTitle.toLowerCase() === normPillar.toLowerCase());
 
         const isDuplicate = (linkKey && usedLinkedKeys.has(linkKey)) ||
-          (!isPillarTitle && recTitleKey && usedRecurrenceTitles.has(recTitleKey));
+          (!p.custom_title && !isPillarTitle && recTitleKey && usedRecurrenceTitles.has(recTitleKey));
 
         if (isDuplicate) {
           result[idx] = {
@@ -3127,12 +3134,13 @@
             linked_id: '',
             script_id: null,
             idea_id: null,
+            custom_title: false,
             objective: '',
             title: normPillar || p.format || 'Objava'
           };
         } else {
           if (linkKey) usedLinkedKeys.add(linkKey);
-          if (!isPillarTitle && recTitleKey) usedRecurrenceTitles.add(recTitleKey);
+          if (!p.custom_title && !isPillarTitle && recTitleKey) usedRecurrenceTitles.add(recTitleKey);
           const updated = { ...p, pillar: normPillar };
           updated.title = cleanClientCalendarPostTitle(updated);
           result[idx] = updated;

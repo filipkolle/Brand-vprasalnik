@@ -2056,28 +2056,36 @@
       <form id="postModalForm" onsubmit="handleSavePost(event)" class="space-y-4 text-xs">
         <input type="hidden" id="postModalPostId">
         <input type="hidden" id="postModalClientId">
-        <input type="hidden" id="postModalTitleHidden">
         <input type="hidden" id="postModalObjectiveHidden">
         <input type="hidden" id="postModalPlatform" value="Instagram">
 
-        <!-- Connect with Script or Idea -->
+        <!-- Connect with Written Script (only scripts can be linked, not ideas) -->
         <div id="postModalScriptIdeaLinkWrapper" class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/90 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <label class="font-bold uppercase tracking-wider text-slate-300 text-[11px] flex items-center gap-1.5">
-              <i data-lucide="film" class="w-3.5 h-3.5 text-indigo-400"></i> Poveži z napisanim scenarijem ali idejo
+            <label for="postModalScriptIdeaSelect" class="font-bold uppercase tracking-wider text-slate-300 text-[11px] flex items-center gap-1.5">
+              <i data-lucide="film" class="w-3.5 h-3.5 text-indigo-400"></i> Poveži z napisanim scenarijem
             </label>
             <span class="text-[10px] text-slate-500">Prenese vsebino & nastavitve</span>
           </div>
-          <select id="postModalScriptIdeaSelect" onchange="handleSelectScriptOrIdeaForPost(this.value)" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
-            <option value="">— Izberite scenarij ali idejo (ali ročni vnos) —</option>
+          <select id="postModalScriptIdeaSelect" name="linked_script" onchange="handleSelectScriptOrIdeaForPost(this.value)" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
+            <option value="">— Brez povezave (ročni vnos) —</option>
           </select>
+        </div>
+
+        <!-- Custom Post Name / Title -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="postModalTitleInput" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px]">Ime objave</label>
+            <span id="postModalTitleHint" class="text-[10px] text-slate-500">Opcijsko · prazno = ime vsebinskega stebra</span>
+          </div>
+          <input id="postModalTitleInput" name="post_title" type="text" maxlength="140" enterkeyhint="next" aria-describedby="postModalTitleHint" placeholder="npr. 3 napake pri pripravi kave (prazno = ime stebra)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition">
         </div>
 
         <!-- Format & Pillar (2 equal columns) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Format vsebine *</label>
-            <select id="postModalFormat" onchange="handlePostModalFormatChange(this.value)" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
+            <label for="postModalFormat" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Format vsebine *</label>
+            <select id="postModalFormat" name="post_format" onchange="handlePostModalFormatChange(this.value)" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
               <option value="Reels / Video">🎬 Reels / Kratek video (9:16)</option>
               <option value="Vrtiljak (Carousel)">📚 Vrtiljak (Carousel)</option>
               <option value="Fotografija / Grafika">🖼️ Fotografija / Grafika</option>
@@ -2087,8 +2095,8 @@
             </select>
           </div>
           <div>
-            <label class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Vsebinski steber *</label>
-            <select id="postModalPillar" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
+            <label for="postModalPillar" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Vsebinski steber *</label>
+            <select id="postModalPillar" name="post_pillar" onchange="updatePostModalTitlePlaceholder()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
               <!-- Dynamically populated -->
             </select>
           </div>
@@ -2097,12 +2105,12 @@
         <!-- Date & Time (2 equal columns) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Datum objave *</label>
-            <input id="postModalDate" type="date" required onchange="handlePostDateChange(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <label for="postModalDate" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Datum objave *</label>
+            <input id="postModalDate" name="post_date" type="date" required onchange="handlePostDateChange(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
           </div>
           <div>
-            <label class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Ura objave</label>
-            <input id="postModalTime" type="time" value="18:00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <label for="postModalTime" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Ura objave</label>
+            <input id="postModalTime" name="post_time" type="time" value="18:00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
           </div>
         </div>
 
@@ -2364,19 +2372,25 @@
     function cleanCalendarPostTitle(post) {
       if (!post) return 'Objava';
       const rawTitle = (post.title || '').trim();
-      const strippedTitle = stripTrailingFormatSuffix(rawTitle);
       const normPillar = normalizePillarName(post.pillar);
-      const normStrippedTitle = normalizePillarName(strippedTitle);
-      const hasLinkedContent = !!(post.linked_id || post.script_id || post.idea_id);
 
-      // Če objava nima povezanega scenarija/ideje ali pa je naslov enak stebru (z opcijsko oznako formata v oklepaju), prikaži uradno ime vsebinskega stebra
+      // Če je uporabnik ročno vpisal lastno ime objave, ga vedno ohrani nespremenjenega
+      if (post.custom_title && rawTitle) {
+        return rawTitle;
+      }
+
+      const strippedTitle = stripTrailingFormatSuffix(rawTitle);
+      const normStrippedTitle = normalizePillarName(strippedTitle);
+      const hasLinkedScript = !!(post.script_id || (post.linked_id && post.linked_id.startsWith('script_')));
+
+      // Če objava nima povezanega scenarija ali pa je naslov enak stebru (z opcijsko oznako formata v oklepaju), prikaži uradno ime vsebinskega stebra
       if (!rawTitle) {
         return normPillar || 'Objava';
       }
       if (OFFICIAL_PILLAR_MAP[strippedTitle.toLowerCase()] || (normPillar && normStrippedTitle.toLowerCase() === normPillar.toLowerCase())) {
         return normPillar || normStrippedTitle;
       }
-      if (!hasLinkedContent && strippedTitle !== rawTitle && normPillar) {
+      if (!hasLinkedScript && strippedTitle !== rawTitle && normPillar) {
         return normPillar;
       }
       return strippedTitle || rawTitle;
@@ -2418,9 +2432,8 @@
 
       if (Array.isArray(crm.content_calendar)) {
         const scriptsList = Array.isArray(crm.scripts) ? crm.scripts : [];
-        const ideasList = Array.isArray(crm.ideas) ? crm.ideas : [];
 
-        // Sort indices chronologically so the earliest post keeps a linked script/idea and later duplicates are cleaned
+        // Sort indices chronologically so the earliest post keeps a linked script and later duplicates are cleaned
         const sortedIndices = crm.content_calendar
           .map((_, idx) => idx)
           .sort((ia, ib) => {
@@ -2440,14 +2453,13 @@
             p.pillar || (OFFICIAL_PILLAR_MAP[strippedRawTitle.toLowerCase()] ? strippedRawTitle : '')
           );
 
-          let linkKey = p.linked_id || (p.script_id ? 'script_' + p.script_id : (p.idea_id ? 'idea_' + p.idea_id : ''));
-          if (!linkKey && strippedRawTitle && !OFFICIAL_PILLAR_MAP[strippedRawTitle.toLowerCase()]) {
+          // Z objavo se lahko povezujejo samo napisani scenariji (ne ideje)
+          let linkKey = (p.linked_id && p.linked_id.startsWith('script_'))
+            ? p.linked_id
+            : (p.script_id ? 'script_' + p.script_id : '');
+          if (!linkKey && !p.custom_title && strippedRawTitle && !OFFICIAL_PILLAR_MAP[strippedRawTitle.toLowerCase()]) {
             const matchScript = scriptsList.find(s => s.title && s.title.trim().toLowerCase() === strippedRawTitle.toLowerCase());
             if (matchScript) linkKey = 'script_' + matchScript.id;
-            else {
-              const matchIdea = ideasList.find(i => i.title && i.title.trim().toLowerCase() === strippedRawTitle.toLowerCase());
-              if (matchIdea) linkKey = 'idea_' + matchIdea.id;
-            }
           }
 
           const recTitleKey = p.recurrence_id && strippedRawTitle
@@ -2457,7 +2469,7 @@
             (normPillar && strippedRawTitle.toLowerCase() === normPillar.toLowerCase());
 
           const isDuplicateLink = (linkKey && usedLinkedKeys.has(linkKey)) ||
-            (!isPillarTitle && recTitleKey && usedRecurrenceTitles.has(recTitleKey));
+            (!p.custom_title && !isPillarTitle && recTitleKey && usedRecurrenceTitles.has(recTitleKey));
 
           if (isDuplicateLink) {
             // Vsaka objava v koledarju ima svoj scenarij - odstrani podvojen scenarij s prihodnjih ponovitev
@@ -2467,19 +2479,20 @@
               linked_id: '',
               script_id: null,
               idea_id: null,
+              custom_title: false,
               objective: '',
               title: normPillar || p.format || 'Objava'
             };
             record._needsCalendarCleanupSync = true;
           } else {
             if (linkKey) usedLinkedKeys.add(linkKey);
-            if (!isPillarTitle && recTitleKey) usedRecurrenceTitles.add(recTitleKey);
+            if (!p.custom_title && !isPillarTitle && recTitleKey) usedRecurrenceTitles.add(recTitleKey);
             const updatedPost = {
               ...p,
               pillar: normPillar,
               linked_id: linkKey || '',
               script_id: linkKey.startsWith('script_') ? linkKey.replace('script_', '') : null,
-              idea_id: linkKey.startsWith('idea_') ? linkKey.replace('idea_', '') : null
+              idea_id: null
             };
             updatedPost.title = cleanCalendarPostTitle(updatedPost);
             cleanedCalendar[idx] = updatedPost;
@@ -7663,9 +7676,6 @@
             <button type="button" onclick="openScriptModal('${client.id}', null, '${idea.id}')" title="Napiši scenarij iz te ideje" class="px-2.5 py-1 rounded-lg text-xs font-bold text-purple-300 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 transition flex items-center gap-1 active:scale-95">
               <i data-lucide="clapperboard" class="w-3 h-3"></i> Scenarij
             </button>
-            <button type="button" onclick="openAddPostModal('${client.id}', null, '${escapeHtml(idea.title).replace(/'/g, "\\'")}', '${idea.format || 'Reels / Video'}', '${idea.pillar || ''}', '${escapeHtml(idea.notes || '').replace(/'/g, "\\'")}', '', 'idea_${idea.id}')" title="Planiraj objavo v koledar" class="px-2.5 py-1 rounded-lg text-xs font-bold text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 transition flex items-center gap-1 active:scale-95">
-              <i data-lucide="calendar" class="w-3 h-3"></i> Planiraj
-            </button>
             <button type="button" onclick="deleteQuickIdea('${client.id}', '${idea.id}')" title="Izbriši idejo" class="p-1 text-slate-500 hover:text-rose-400 transition">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
@@ -8735,7 +8745,7 @@
                 </div>
                 <div>
                   <h2 class="text-sm sm:text-base font-black text-white leading-tight">Banka idej za vsebine</h2>
-                  <p class="text-[11px] text-slate-400">Kreativni koncepti za scenarije in objave</p>
+                  <p class="text-[11px] text-slate-400">Kreativni koncepti za razvoj scenarijev</p>
                 </div>
                 <span class="ml-2 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   ${activeIdeas.length}
@@ -8858,10 +8868,6 @@
                         <button type="button" onclick="openScriptPage('${client.id}', null, '${idea.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-purple-300 hover:text-white bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 transition flex items-center gap-1.5 active:scale-95 shadow-xs" title="Razvij to idejo v scenarij">
                           <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
                           <span>Napiši scenarij</span>
-                        </button>
-                        <button type="button" onclick="openAddPostModal('${client.id}', null, '${escapeHtml(idea.title).replace(/'/g, "\\'")}', '${idea.format || 'Reels / Video'}', '${idea.pillar || ''}', '${escapeHtml(idea.notes || '').replace(/'/g, "\\'")}', '', 'idea_${idea.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-sky-300 hover:text-white bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/30 transition flex items-center gap-1.5 active:scale-95 shadow-xs" title="Dodaj neposredno v koledar">
-                          <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                          <span>Planiraj</span>
                         </button>
                       </div>
 
@@ -10260,55 +10266,70 @@
       hintEl.innerText = `Ponavljaj vsak teden ob ${dayName} do 31. decembra ${year}.`;
     }
 
+    window._postModalAutoFilledTitle = '';
+
+    function updatePostModalTitlePlaceholder() {
+      const titleInput = document.getElementById('postModalTitleInput');
+      const pillarSelect = document.getElementById('postModalPillar');
+      if (!titleInput) return;
+      const selectedPillar = pillarSelect?.value?.trim() || '';
+      titleInput.placeholder = selectedPillar
+        ? `Privzeto: ${selectedPillar} (ali vpišite lastno ime objave)`
+        : 'npr. 3 napake pri pripravi kave (prazno = ime stebra)';
+    }
+
     function handleSelectScriptOrIdeaForPost(val) {
-      if (!val) {
-        const titleEl = document.getElementById('postModalTitleHidden');
-        if (titleEl) titleEl.value = '';
-        const objEl = document.getElementById('postModalObjectiveHidden');
+      const titleEl = document.getElementById('postModalTitleInput');
+      const objEl = document.getElementById('postModalObjectiveHidden');
+
+      if (!val || !val.startsWith('script_')) {
+        if (titleEl && window._postModalAutoFilledTitle && titleEl.value.trim() === window._postModalAutoFilledTitle) {
+          titleEl.value = '';
+        }
+        window._postModalAutoFilledTitle = '';
         if (objEl) objEl.value = '';
         return;
       }
+
       const clientId = document.getElementById('postModalClientId')?.value || currentClientId;
       const client = clients.find(c => c.id === clientId);
       if (!client) return;
 
-      if (val.startsWith('script_')) {
-        const scriptId = val.replace('script_', '');
-        const script = (client.crm?.scripts || []).find(s => s.id === scriptId);
-        if (!script) return;
-        const titleEl = document.getElementById('postModalTitleHidden');
-        if (titleEl) titleEl.value = script.title || '';
-        const objEl = document.getElementById('postModalObjectiveHidden');
-        if (objEl) objEl.value = script.target || '';
-        if (script.format) {
-          document.getElementById('postModalFormat').value = script.format;
-          handlePostModalFormatChange(script.format);
+      const scriptId = val.replace('script_', '');
+      const script = (client.crm?.scripts || []).find(s => s.id === scriptId);
+      if (!script) return;
+
+      const scriptTitle = (script.title || '').trim();
+      if (titleEl) {
+        titleEl.value = scriptTitle;
+        window._postModalAutoFilledTitle = scriptTitle;
+      }
+      if (objEl) objEl.value = script.target || '';
+      if (script.format) {
+        document.getElementById('postModalFormat').value = script.format;
+        handlePostModalFormatChange(script.format);
+      }
+      if (script.pillar) {
+        const pillarSelect = document.getElementById('postModalPillar');
+        const normPillar = normalizePillarName(script.pillar);
+        if (pillarSelect && normPillar) {
+          pillarSelect.value = normPillar;
+          updatePostModalTitlePlaceholder();
         }
-        if (script.pillar) document.getElementById('postModalPillar').value = script.pillar;
-      } else if (val.startsWith('idea_')) {
-        const ideaId = val.replace('idea_', '');
-        const idea = (client.crm?.ideas || []).find(i => i.id === ideaId);
-        if (!idea) return;
-        const titleEl = document.getElementById('postModalTitleHidden');
-        if (titleEl) titleEl.value = idea.title || '';
-        if (idea.format) {
-          document.getElementById('postModalFormat').value = idea.format;
-          handlePostModalFormatChange(idea.format);
-        }
-        if (idea.pillar) document.getElementById('postModalPillar').value = idea.pillar;
       }
     }
 
     function buildPostModalScriptIdeaOptionsHtml(client, currentPostId = null, selectedLinkVal = '') {
       const scripts = client?.crm?.scripts || [];
-      const ideas = client?.crm?.ideas || [];
       const calendar = client?.crm?.content_calendar || [];
 
-      // Zberi scenarije in ideje, ki so že dodeljeni drugim objavam v koledarju
+      // Zberi samo napisane scenarije, ki so že dodeljeni drugim objavam v koledarju (idej ni mogoče povezati z objavo)
       const assignedToOtherPost = new Map();
       calendar.forEach(p => {
         if (currentPostId && p.id === currentPostId) return;
-        const lKey = p.linked_id || (p.script_id ? 'script_' + p.script_id : (p.idea_id ? 'idea_' + p.idea_id : ''));
+        const lKey = (p.linked_id && p.linked_id.startsWith('script_'))
+          ? p.linked_id
+          : (p.script_id ? 'script_' + p.script_id : '');
         if (lKey && !assignedToOtherPost.has(lKey)) {
           assignedToOtherPost.set(lKey, p.date || '');
         }
@@ -10331,21 +10352,13 @@
           const suffix = isDisabled ? ` — že dodeljen (${formatShortDate(assignedDate)})` : ` (${escapeHtml(s.format || 'Video')})`;
           return `<option value="${val}" ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}>${escapeHtml(s.title)}${suffix}</option>`;
         }).join('')}</optgroup>`;
-      }
-      if (ideas.length > 0) {
-        html += `<optgroup label="💡 Zapisane ideje">${ideas.map(i => {
-          const val = 'idea_' + i.id;
-          const isSelected = selectedLinkVal === val;
-          const assignedDate = assignedToOtherPost.get(val);
-          const isDisabled = !isSelected && !!assignedDate;
-          const suffix = isDisabled ? ` — že dodeljena (${formatShortDate(assignedDate)})` : '';
-          return `<option value="${val}" ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}>${escapeHtml(i.title)}${suffix}</option>`;
-        }).join('')}</optgroup>`;
+      } else {
+        html += `<option value="" disabled>Ni še napisanih scenarijev za tega naročnika</option>`;
       }
       return html;
     }
 
-    function openAddPostModal(presetClientId = null, presetDate = null, prefillTitle = null, prefillFormat = null, prefillPillar = null, prefillBrief = null, prefillCta = null, linkedScriptOrIdeaId = null) {
+    function openAddPostModal(presetClientId = null, presetDate = null, prefillTitle = null, prefillFormat = null, prefillPillar = null, prefillBrief = null, prefillCta = null, linkedScriptId = null) {
       document.getElementById('postModalTitle').innerText = 'Načrtuj objavo v koledar';
       const submitBtn = document.getElementById('postModalSubmitBtn');
       if (submitBtn) submitBtn.innerText = 'Planiraj objavo';
@@ -10353,14 +10366,15 @@
       document.getElementById('postDeleteBtn').classList.add('hidden');
       document.getElementById('postModalForm').reset();
       window.editingPostOriginal = null;
+      window._postModalAutoFilledTitle = '';
 
       const clientId = presetClientId || currentClientId;
       const client = clients.find(c => c.id === clientId);
       document.getElementById('postModalClientId').value = clientId;
 
-      // Reset hidden inputs & recurrence
-      const titleEl = document.getElementById('postModalTitleHidden');
-      if (titleEl) titleEl.value = prefillTitle || '';
+      // Reset inputs & recurrence
+      const titleEl = document.getElementById('postModalTitleInput');
+      if (titleEl) titleEl.value = (prefillTitle || '').trim();
       const objEl = document.getElementById('postModalObjectiveHidden');
       if (objEl) objEl.value = '';
       const recCb = document.getElementById('postModalRecurring');
@@ -10373,13 +10387,14 @@
         pillarSelect.innerHTML = pillarList.map(pName => `<option value="${escapeHtml(pName)}">${escapeHtml(pName)}</option>`).join('');
       }
 
-      // Populate script / idea link dropdown
+      // Populate script link dropdown (samo scenariji)
+      const validScriptLink = (typeof linkedScriptId === 'string' && linkedScriptId.startsWith('script_')) ? linkedScriptId : '';
       const linkSelect = document.getElementById('postModalScriptIdeaSelect');
       if (linkSelect && client) {
-        linkSelect.innerHTML = buildPostModalScriptIdeaOptionsHtml(client, null, linkedScriptOrIdeaId || '');
-        if (linkedScriptOrIdeaId) {
-          linkSelect.value = linkedScriptOrIdeaId;
-          handleSelectScriptOrIdeaForPost(linkedScriptOrIdeaId);
+        linkSelect.innerHTML = buildPostModalScriptIdeaOptionsHtml(client, null, validScriptLink);
+        if (validScriptLink) {
+          linkSelect.value = validScriptLink;
+          handleSelectScriptOrIdeaForPost(validScriptLink);
         }
       }
 
@@ -10390,6 +10405,7 @@
       // Prefill fields if provided
       if (prefillFormat) document.getElementById('postModalFormat').value = prefillFormat;
       if (prefillPillar && pillarSelect) pillarSelect.value = normalizePillarName(prefillPillar);
+      updatePostModalTitlePlaceholder();
 
       // Preselect platforms
       const targetFormat = prefillFormat || 'Reels / Video';
@@ -10410,6 +10426,9 @@
       const postPlatforms = (Array.isArray(post.platforms) && post.platforms.length > 0)
         ? post.platforms
         : [post.platform || 'Instagram'];
+      const origScriptLink = (post.linked_id && post.linked_id.startsWith('script_'))
+        ? post.linked_id
+        : (post.script_id ? 'script_' + post.script_id : '');
 
       window.editingPostOriginal = {
         id: post.id,
@@ -10419,9 +10438,10 @@
         pillar: normPostPillar || '',
         platforms: [...postPlatforms],
         title: cleanedPostTitle || '',
+        custom_title: !!post.custom_title,
         recurrence_id: post.recurrence_id || null,
         is_recurring: !!(post.recurrence_id || post.is_recurring),
-        linked_id: post.linked_id || (post.script_id ? 'script_' + post.script_id : (post.idea_id ? 'idea_' + post.idea_id : ''))
+        linked_id: origScriptLink
       };
 
       document.getElementById('postModalTitle').innerText = 'Uredi načrtovano objavo';
@@ -10442,26 +10462,31 @@
         pillarSelect.innerHTML = pillarList.map(pName => `<option value="${escapeHtml(pName)}" ${normPostPillar === pName ? 'selected' : ''}>${escapeHtml(pName)}</option>`).join('');
       }
 
-      // Populate script / idea link dropdown
+      // Populate script link dropdown (samo scenariji)
       const linkSelect = document.getElementById('postModalScriptIdeaSelect');
+      let targetLinkVal = origScriptLink;
       if (linkSelect) {
         const scripts = client.crm?.scripts || [];
-        const ideas = client.crm?.ideas || [];
-        let targetLinkVal = window.editingPostOriginal.linked_id;
-        if (!targetLinkVal) {
+        if (!targetLinkVal && !post.custom_title) {
           const matchScript = scripts.find(s => s.title && post.title && s.title.trim().toLowerCase() === post.title.trim().toLowerCase());
           if (matchScript) targetLinkVal = 'script_' + matchScript.id;
-          else {
-            const matchIdea = ideas.find(i => i.title && post.title && i.title.trim().toLowerCase() === post.title.trim().toLowerCase());
-            if (matchIdea) targetLinkVal = 'idea_' + matchIdea.id;
-          }
         }
         linkSelect.innerHTML = buildPostModalScriptIdeaOptionsHtml(client, post.id, targetLinkVal || '');
         linkSelect.value = targetLinkVal || '';
       }
 
-      const titleEl = document.getElementById('postModalTitleHidden');
-      if (titleEl) titleEl.value = cleanedPostTitle || '';
+      // Prikaži lastno ime objave (če gre zgolj za privzeti naziv stebra brez scenarija, pusti prazno s placeholderjem stebra)
+      const isDefaultPillarTitle = !post.custom_title && !targetLinkVal && (
+        !cleanedPostTitle ||
+        (normPostPillar && cleanedPostTitle.toLowerCase() === normPostPillar.toLowerCase()) ||
+        !!OFFICIAL_PILLAR_MAP[cleanedPostTitle.toLowerCase()]
+      );
+      const titleEl = document.getElementById('postModalTitleInput');
+      if (titleEl) {
+        titleEl.value = isDefaultPillarTitle ? '' : (cleanedPostTitle || '');
+      }
+      window._postModalAutoFilledTitle = targetLinkVal ? (cleanedPostTitle || '') : '';
+
       const objEl = document.getElementById('postModalObjectiveHidden');
       if (objEl) objEl.value = post.objective || '';
 
@@ -10477,6 +10502,7 @@
       handlePostModalFormatChange(post.format || 'Reels / Video');
 
       if (pillarSelect && normPostPillar) pillarSelect.value = normPostPillar;
+      updatePostModalTitlePlaceholder();
 
       window.postModalSelectedPlatforms = [...postPlatforms];
       renderPostModalPlatformPills();
@@ -10642,19 +10668,26 @@
       const isRecurring = document.getElementById('postModalRecurring')?.checked;
 
       const linkSelect = document.getElementById('postModalScriptIdeaSelect');
-      const linkedVal = linkSelect?.value || '';
+      const rawLinkedVal = linkSelect?.value || '';
+      // Dovoljeno je povezovanje samo z napisanimi scenariji (ne z idejami)
+      const linkedVal = rawLinkedVal.startsWith('script_') ? rawLinkedVal : '';
 
-      // Auto-derive title from linked script/idea or exact pillar name (without format in parentheses)
-      let postTitle = '';
-      if (linkedVal) {
-        postTitle = document.getElementById('postModalTitleHidden')?.value?.trim() || '';
-        if (!postTitle && linkSelect.options[linkSelect.selectedIndex]) {
-          postTitle = stripTrailingFormatSuffix(linkSelect.options[linkSelect.selectedIndex].text.replace(/^[🎬💡]\s*/, '').trim());
+      const manualTitle = document.getElementById('postModalTitleInput')?.value?.trim() || '';
+      let postTitle = manualTitle;
+      if (!postTitle && linkedVal) {
+        const matchedScript = (client.crm?.scripts || []).find(s => ('script_' + s.id) === linkedVal);
+        postTitle = (matchedScript?.title || '').trim();
+        if (!postTitle && linkSelect?.options[linkSelect.selectedIndex]) {
+          postTitle = stripTrailingFormatSuffix(linkSelect.options[linkSelect.selectedIndex].text.replace(/^[🎬]\s*/, '').trim());
         }
       }
       if (!postTitle) {
         postTitle = pillarVal || formatVal;
       }
+      const hasCustomTitle = Boolean(
+        manualTitle &&
+        (!pillarVal || manualTitle.toLowerCase() !== pillarVal.toLowerCase())
+      );
 
       const postObjective = document.getElementById('postModalObjectiveHidden')?.value?.trim() || existingPost?.objective || '';
 
@@ -10664,6 +10697,7 @@
 
       const basePostObj = {
         title: postTitle,
+        custom_title: hasCustomTitle,
         platforms: selectedPlatforms,
         platform: selectedPlatforms[0] || 'Instagram',
         time: timeVal,
@@ -10671,8 +10705,8 @@
         pillar: pillarVal,
         objective: linkedVal ? postObjective : '',
         linked_id: linkedVal,
-        script_id: linkedVal.startsWith('script_') ? linkedVal.replace('script_', '') : null,
-        idea_id: linkedVal.startsWith('idea_') ? linkedVal.replace('idea_', '') : null,
+        script_id: linkedVal ? linkedVal.replace('script_', '') : null,
+        idea_id: null,
         prod_status: existingPost?.prod_status || 'planned',
         pub_status: existingPost?.pub_status || 'scheduled',
         brief: existingPost?.brief || '',
@@ -10682,9 +10716,10 @@
         updated_at: new Date().toISOString()
       };
 
-      // Predloga za prihodnje ponovitve v seriji (brez scenarija/ideje, saj ima vsaka objava svoj scenarij)
+      // Predloga za prihodnje ponovitve v seriji (brez scenarija, saj ima vsaka objava svoj scenarij)
       const recurringSlotTemplateObj = {
         title: pillarVal || formatVal,
+        custom_title: false,
         platforms: selectedPlatforms,
         platform: selectedPlatforms[0] || 'Instagram',
         time: timeVal,
@@ -10827,10 +10862,16 @@
             if (currentIdx >= 0) client.crm.content_calendar[currentIdx] = updatedCurrentPost;
 
             if (applyToAll) {
-              // For OTHER future occurrences in the series, ONLY update slot structure (never overwrite with this post's script/idea!)
+              // For OTHER future occurrences in the series, ONLY update slot structure (never overwrite with this post's script or custom title!)
               client.crm.content_calendar.forEach((p, idx) => {
                 if (p.recurrence_id === orig.recurrence_id && p.id !== existingPostId && p.date >= orig.date) {
-                  const hasOwnLinkedContent = !!(p.linked_id || p.script_id || p.idea_id);
+                  const hasOwnScript = !!(p.script_id || (p.linked_id && p.linked_id.startsWith('script_')));
+                  const hasOwnCustomTitle = !!(
+                    p.custom_title ||
+                    (p.title && p.title.trim() &&
+                      normalizePillarName(p.title).toLowerCase() !== normalizePillarName(p.pillar || '').toLowerCase() &&
+                      !OFFICIAL_PILLAR_MAP[stripTrailingFormatSuffix(p.title).toLowerCase()])
+                  );
                   client.crm.content_calendar[idx] = {
                     ...p,
                     platforms: selectedPlatforms,
@@ -10838,7 +10879,7 @@
                     time: timeVal,
                     format: formatVal,
                     pillar: pillarVal,
-                    title: hasOwnLinkedContent ? p.title : (pillarVal || formatVal),
+                    title: (hasOwnScript || hasOwnCustomTitle) ? p.title : (pillarVal || formatVal),
                     recurrence_id: orig.recurrence_id,
                     is_recurring: true,
                     updated_at: new Date().toISOString()
@@ -10926,8 +10967,11 @@
 
           while (curr.getFullYear() === currentYear) {
             const instDateStr = formatYmd(curr);
-            // Samo prva objava (count === 0) dobi izbrani scenarij/idejo, vse prihodnje ponovitve pa so brez scenarija
-            const templateToUse = count === 0 ? basePostObj : recurringSlotTemplateObj;
+            // Samo prva objava (count === 0) dobi izbrani scenarij; če je ročno vpisano ime brez scenarija, se to ime prenese na novo serijo
+            const futureTemplate = (!linkedVal && hasCustomTitle)
+              ? { ...recurringSlotTemplateObj, title: postTitle, custom_title: true }
+              : recurringSlotTemplateObj;
+            const templateToUse = count === 0 ? basePostObj : futureTemplate;
             const instPost = {
               ...templateToUse,
               id: 'post_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
