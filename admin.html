@@ -9907,68 +9907,6 @@
         script.format,
         script.pillar,
         briefParts.join('\n\n'),
-                          <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-
-        </div>
-      `;
-
-      lucide.createIcons({ root: container });
-    }
-
-    async function handleDeleteScriptFromPage(clientId, scriptId) {
-      if (!confirm('Ali ste prepričani, da želite izbrisati ta scenarij?')) return;
-      const client = clients.find(c => c.id === clientId);
-      if (!client || !client.crm?.scripts) return;
-
-      client.crm.scripts = client.crm.scripts.filter(s => s.id !== scriptId);
-      await saveCurrentWorkspace(false);
-      showToast('Scenarij je izbrisan.');
-      renderScriptsListPage(client, currentScriptsFilter);
-    }
-
-    // --- VNOS SCENARIJA V KOLEDAR (PRESTAVLJENO V POLJE NAPISANIH SCENARIJEV) ---
-    function planScriptToCalendar(clientId, scriptId) {
-      closeStudioScriptsModal();
-      const client = clients.find(c => c.id === clientId);
-      if (!client) return;
-
-      const script = (client.crm?.scripts || []).find(s => s.id === scriptId);
-      if (!script) return;
-
-      const briefParts = [];
-      if (script.core_message) {
-        briefParts.push(`🎯 KLJUČNO SPOROČILO:\n${script.core_message}`);
-      }
-      if (script.final_script) {
-        briefParts.push(`🎬 SCENARIJ (Hook, Jedro, CTA):\n${script.final_script}`);
-      } else if (script.concept) {
-        briefParts.push(`💡 OKVIRNI KONCEPT:\n${script.concept}`);
-      } else {
-        if (script.hook_verbal || script.hook_visual) {
-          briefParts.push(`🎬 HOOK:\n${script.hook_verbal || script.hook_visual}`);
-        }
-        if (script.body_visual || script.body_audio) {
-          briefParts.push(`📋 JEDRO:\n${script.body_visual || script.body_audio}`);
-        }
-      }
-
-      openClientWorkspace(clientId, 'calendar');
-      openAddPostModal(
-        clientId,
-        null,
-        script.title,
-        script.format,
-        script.pillar,
-        briefParts.join('\n\n'),
         script.cta,
         `script_${script.id}`
       );
