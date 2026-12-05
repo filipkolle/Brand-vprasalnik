@@ -2587,12 +2587,15 @@
         <div id="postModalScriptIdeaLinkWrapper"
           class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/90 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <label for="postModalScriptIdeaSelect" class="font-bold uppercase tracking-wider text-slate-300 text-[11px] flex items-center gap-1.5">
+            <label for="postModalScriptIdeaSelect"
+              class="font-bold uppercase tracking-wider text-slate-300 text-[11px] flex items-center gap-1.5">
               <i data-lucide="film" class="w-3.5 h-3.5 text-indigo-400"></i> Poveži z napisanim scenarijem
             </label>
             <span class="text-[10px] text-slate-500">Prenese vsebino & nastavitve</span>
           </div>
-          <select id="postModalScriptIdeaSelect" name="linked_script" onchange="handleSelectScriptOrIdeaForPost(this.value)" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
+          <select id="postModalScriptIdeaSelect" name="linked_script"
+            onchange="handleSelectScriptOrIdeaForPost(this.value)"
+            class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
             <option value="">— Brez povezave (ročni vnos) —</option>
           </select>
         </div>
@@ -2600,17 +2603,24 @@
         <!-- Custom Post Name / Title -->
         <div>
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="postModalTitleInput" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px]">Ime objave</label>
-            <span id="postModalTitleHint" class="text-[10px] text-slate-500">Opcijsko · prazno = ime vsebinskega stebra</span>
+            <label for="postModalTitleInput"
+              class="block font-bold uppercase tracking-wider text-slate-300 text-[11px]">Ime objave</label>
+            <span id="postModalTitleHint" class="text-[10px] text-slate-500">Opcijsko · prazno = ime vsebinskega
+              stebra</span>
           </div>
-          <input id="postModalTitleInput" name="post_title" type="text" maxlength="140" enterkeyhint="next" aria-describedby="postModalTitleHint" placeholder="npr. 3 napake pri pripravi kave (prazno = ime stebra)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition">
+          <input id="postModalTitleInput" name="post_title" type="text" maxlength="140" enterkeyhint="next"
+            aria-describedby="postModalTitleHint" placeholder="npr. 3 napake pri pripravi kave (prazno = ime stebra)"
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition">
         </div>
 
         <!-- Format & Pillar (2 equal columns) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="postModalFormat" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Format vsebine *</label>
-            <select id="postModalFormat" name="post_format" onchange="handlePostModalFormatChange(this.value)" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
+            <label for="postModalFormat"
+              class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Format vsebine
+              *</label>
+            <select id="postModalFormat" name="post_format" onchange="handlePostModalFormatChange(this.value)" required
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
               <option value="Reels / Video">🎬 Reels / Kratek video (9:16)</option>
               <option value="Vrtiljak (Carousel)">📚 Vrtiljak (Carousel)</option>
               <option value="Fotografija / Grafika">🖼️ Fotografija / Grafika</option>
@@ -2620,8 +2630,11 @@
             </select>
           </div>
           <div>
-            <label for="postModalPillar" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Vsebinski steber *</label>
-            <select id="postModalPillar" name="post_pillar" onchange="updatePostModalTitlePlaceholder()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
+            <label for="postModalPillar"
+              class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Vsebinski steber
+              *</label>
+            <select id="postModalPillar" name="post_pillar" onchange="updatePostModalTitlePlaceholder()"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
               <!-- Dynamically populated -->
             </select>
           </div>
@@ -2630,12 +2643,16 @@
         <!-- Date & Time (2 equal columns) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="postModalDate" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Datum objave *</label>
-            <input id="postModalDate" name="post_date" type="date" required onchange="handlePostDateChange(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <label for="postModalDate"
+              class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Datum objave *</label>
+            <input id="postModalDate" name="post_date" type="date" required onchange="handlePostDateChange(this.value)"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
           </div>
           <div>
-            <label for="postModalTime" class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Ura objave</label>
-            <input id="postModalTime" name="post_time" type="time" value="18:00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <label for="postModalTime"
+              class="block font-bold uppercase tracking-wider text-slate-300 text-[11px] mb-1.5">Ura objave</label>
+            <input id="postModalTime" name="post_time" type="time" value="18:00"
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
           </div>
         </div>
 
@@ -9834,6 +9851,68 @@
                     </footer>
 
                   </article>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+        </div>
+      `;
+
+      lucide.createIcons({ root: container });
+    }
+
+    async function handleDeleteScriptFromPage(clientId, scriptId) {
+      if (!confirm('Ali ste prepričani, da želite izbrisati ta scenarij?')) return;
+      const client = clients.find(c => c.id === clientId);
+      if (!client || !client.crm?.scripts) return;
+
+      client.crm.scripts = client.crm.scripts.filter(s => s.id !== scriptId);
+      await saveCurrentWorkspace(false);
+      showToast('Scenarij je izbrisan.');
+      renderScriptsListPage(client, currentScriptsFilter);
+    }
+
+    // --- VNOS SCENARIJA V KOLEDAR (PRESTAVLJENO V POLJE NAPISANIH SCENARIJEV) ---
+    function planScriptToCalendar(clientId, scriptId) {
+      closeStudioScriptsModal();
+      const client = clients.find(c => c.id === clientId);
+      if (!client) return;
+
+      const script = (client.crm?.scripts || []).find(s => s.id === scriptId);
+      if (!script) return;
+
+      const briefParts = [];
+      if (script.core_message) {
+        briefParts.push(`🎯 KLJUČNO SPOROČILO:\n${script.core_message}`);
+      }
+      if (script.final_script) {
+        briefParts.push(`🎬 SCENARIJ (Hook, Jedro, CTA):\n${script.final_script}`);
+      } else if (script.concept) {
+        briefParts.push(`💡 OKVIRNI KONCEPT:\n${script.concept}`);
+      } else {
+        if (script.hook_verbal || script.hook_visual) {
+          briefParts.push(`🎬 HOOK:\n${script.hook_verbal || script.hook_visual}`);
+        }
+        if (script.body_visual || script.body_audio) {
+          briefParts.push(`📋 JEDRO:\n${script.body_visual || script.body_audio}`);
+        }
+      }
+
+      openClientWorkspace(clientId, 'calendar');
+      openAddPostModal(
+        clientId,
+        null,
+        script.title,
+        script.format,
+        script.pillar,
+        briefParts.join('\n\n'),
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                  </div>
                 `).join('')}
               </div>
             `}
