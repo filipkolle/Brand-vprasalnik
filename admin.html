@@ -940,6 +940,19 @@
     .sc-chip.wait { background:#fffbeb; color:#b45309; border-color:#fde68a; }
     .sc-chip.film { background:#f0fdfa; color:#0f766e; border-color:#99f6e4; }
     .sc-chip.plan { background:#eef2ff; color:#4338ca; border-color:#c7d2fe; }
+    .sc-card.st-unfilmed { border-left-color:#cbd5e1; }
+    .sc-card.st-filmed { border-left-color:#14b8a6; background:#f0fdfa; border-color:#99f6e4; }
+    .sc-card.st-published { border-left-color:#6366f1; background:#eef2ff; border-color:#c7d2fe; }
+    .sc-card.st-filmed:hover { border-color:#5eead4; }
+    .sc-stage { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:700; }
+    .sc-stage.st-unfilmed { background:#f1f5f9; color:#64748b; }
+    .sc-stage.st-filmed { background:#14b8a6; color:#fff; }
+    .sc-stage.st-published { background:#4f46e5; color:#fff; }
+    .sc-sec { display:flex; align-items:center; gap:10px; margin:18px 0 10px; font-size:13px; font-weight:800; color:#0f172a; }
+    .sc-sec .cnt { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#e2e8f0; color:#475569; }
+    .sc-sec.st-filmed .cnt { background:#ccfbf1; color:#0f766e; }
+    .sc-sec.st-published .cnt { background:#e0e7ff; color:#4338ca; }
+    .sc-sep { width:1px; align-self:stretch; background:#e2e8f0; margin:4px 4px; }
     .page-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:12px 16px; }
     .quota-pill { display:inline-flex; align-items:center; gap:10px; padding:6px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; font-size:12px; }
     .quota-track { width:72px; height:6px; border-radius:999px; background:#e2e8f0; overflow:hidden; }
@@ -9421,6 +9434,21 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function getPublishedScriptIds(client) {
+      const set = new Set();
+      (client?.crm?.content_calendar || []).forEach(p => {
+        if (p.prod_status !== 'published') return;
+        const key = (p.linked_id && p.linked_id.startsWith('script_')) ? p.linked_id : (p.script_id ? 'script_' + p.script_id : '');
+        if (key) set.add(key.replace(/^script_/, ''));
+      });
+      return set;
+    }
+
+    function getScriptStage(s, publishedIds) {
+      if (publishedIds.has(String(s.id))) return 'published';
+      return s.is_filmed ? 'filmed' : 'unfilmed';
+    }
+
     function renderScriptsListPage(client, filter = 'all') {
       const container = document.getElementById('scriptsPageContainer');
       if (!container || !client) return;
@@ -9432,16 +9460,20 @@
       const shootDayMap = getScriptShootDayMap(client);
 
       const isPending = s => s.client_decision !== 'approved' && s.client_decision !== 'rejected';
+      const publishedIds = getPublishedScriptIds(client);
+      const stageOf = s => getScriptStage(s, publishedIds);
       const counts = {
         all: scripts.length,
+        unfilmed: scripts.filter(s => stageOf(s) === 'unfilmed').length,
+        filmed: scripts.filter(s => stageOf(s) === 'filmed').length,
+        published: scripts.filter(s => stageOf(s) === 'published').length,
         pending: scripts.filter(isPending).length,
         approved: scripts.filter(s => s.client_decision === 'approved').length,
-        rejected: scripts.filter(s => s.client_decision === 'rejected').length,
-        filmed: scripts.filter(s => Boolean(s.is_filmed)).length
+        rejected: scripts.filter(s => s.client_decision === 'rejected').length
       };
 
       let filteredScripts = scripts;
-      if (filter === 'filmed') filteredScripts = scripts.filter(s => Boolean(s.is_filmed));
+      if (filter === 'unfilmed' || filter === 'filmed' || filter === 'published') filteredScripts = scripts.filter(s => stageOf(s) === filter);
       else if (filter === 'approved') filteredScripts = scripts.filter(s => s.client_decision === 'approved');
       else if (filter === 'rejected') filteredScripts = scripts.filter(s => s.client_decision === 'rejected');
       else if (filter === 'pending') filteredScripts = scripts.filter(isPending);
@@ -9452,24 +9484,25 @@
         return parts.length === 3 ? `${parseInt(parts[2], 10)}. ${parseInt(parts[1], 10)}.` : ymd;
       };
 
-      const tabs = [
-        ['all', 'Vsi'], ['pending', 'V pregledu'], ['approved', 'Potrjeni'], ['rejected', 'Zavrnjeni'], ['filmed', 'Posneti']
-      ];
+      const stageTabs = [['all', 'Vsi'], ['unfilmed', 'Neposneti'], ['filmed', 'Posneti'], ['published', 'Objavljeni']];
+      const decisionTabs = [['pending', 'V pregledu'], ['approved', 'Potrjeni'], ['rejected', 'Zavrnjeni']];
+      const stageLabels = { unfilmed: 'Čaka na snemanje', filmed: 'Posneto', published: 'Objavljeno' };
+      const stageIcons = { unfilmed: 'video', filmed: 'clapperboard', published: 'send' };
 
       const cardHtml = (s) => {
         const days = shootDayMap.get(s.id) || [];
         const isFilmed = Boolean(s.is_filmed);
         const decision = s.client_decision === 'approved' ? 'approved' : (s.client_decision === 'rejected' ? 'rejected' : 'pending');
+        const stage = stageOf(s);
         const decisionChip = decision === 'approved'
           ? '<span class="sc-chip ok"><i data-lucide="check" class="w-3 h-3"></i>Potrjen</span>'
           : (decision === 'rejected'
             ? '<span class="sc-chip bad"><i data-lucide="x" class="w-3 h-3"></i>Zavrnjen</span>'
             : '<span class="sc-chip wait"><i data-lucide="clock" class="w-3 h-3"></i>V pregledu</span>');
-        const prodChip = isFilmed
-          ? '<span class="sc-chip film"><i data-lucide="clapperboard" class="w-3 h-3"></i>Posneto</span>'
-          : (days.length > 0
-            ? `<span class="sc-chip plan"><i data-lucide="calendar" class="w-3 h-3"></i>Snemanje ${formatShortDay(days[0].date)}</span>`
-            : '');
+        const stageBadge = `<span class="sc-stage st-${stage}"><i data-lucide="${stageIcons[stage]}" class="w-3 h-3"></i>${stageLabels[stage]}</span>`;
+        const prodChip = (stage === 'unfilmed' && days.length > 0)
+          ? `<span class="sc-chip plan"><i data-lucide="calendar" class="w-3 h-3"></i>Snemanje ${formatShortDay(days[0].date)}</span>`
+          : '';
         const meta = [escapeHtml(s.format || 'Reels / Video'), s.pillar ? '#' + escapeHtml(s.pillar) : ''].filter(Boolean).join(' · ');
         const menu = mmMenu(
           mmItem('check', decision === 'approved' ? 'Odstrani potrditev' : 'Označi kot potrjen', `setScriptClientDecision('${client.id}', '${s.id}', 'approved')`, 'ok') +
@@ -9482,13 +9515,13 @@
           mmItem('trash-2', 'Izbriši scenarij', `handleDeleteScriptFromPage('${client.id}', '${s.id}')`, 'danger')
         );
         return `
-          <article class="sc-card ${decision}" onclick="openScriptPage('${client.id}', '${s.id}')">
+          <article class="sc-card st-${stage}" onclick="openScriptPage('${client.id}', '${s.id}')">
             <div class="flex items-start justify-between gap-2">
               <h3 class="sc-title" title="${escapeHtml(s.title || 'Brez naslova')}">${escapeHtml(s.title || 'Brez naslova')}</h3>
               ${menu}
             </div>
             <div class="sc-meta">${meta}</div>
-            <div class="flex items-center gap-1.5 flex-wrap mt-auto">${decisionChip}${prodChip}</div>
+            <div class="flex items-center gap-1.5 flex-wrap mt-auto">${stageBadge}${decisionChip}${prodChip}</div>
           </article>`;
       };
 
@@ -9513,11 +9546,19 @@
             </div>
           </div>
 
-          <div class="sc-tabs">
-            ${tabs.map(([key, label]) => `
-              <button type="button" class="sc-tab ${filter === key ? 'on' : ''}" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), '${key}')">
-                <span>${label}</span><span class="n">${counts[key]}</span>
-              </button>`).join('')}
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="sc-tabs">
+              ${stageTabs.map(([key, label]) => `
+                <button type="button" class="sc-tab ${filter === key ? 'on' : ''}" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), '${key}')">
+                  <span>${label}</span><span class="n">${counts[key]}</span>
+                </button>`).join('')}
+            </div>
+            <div class="sc-tabs">
+              ${decisionTabs.map(([key, label]) => `
+                <button type="button" class="sc-tab ${filter === key ? 'on' : ''}" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), '${key}')">
+                  <span>${label}</span><span class="n">${counts[key]}</span>
+                </button>`).join('')}
+            </div>
           </div>
 
           ${filteredScripts.length === 0 ? `
@@ -9528,9 +9569,14 @@
               <button type="button" onclick="openNewScriptChoiceModal('${client.id}')" class="ui-btn ui-btn-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>Nov scenarij</span></button>
             </div>
           ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
+            ${filter === 'all' ? ['unfilmed', 'filmed', 'published'].map(st => {
+              const group = filteredScripts.filter(s => stageOf(s) === st);
+              if (group.length === 0) return '';
+              return `<div class="sc-sec st-${st}"><i data-lucide="${stageIcons[st]}" class="w-4 h-4"></i><span>${stageLabels[st]}</span><span class="cnt">${group.length}</span></div>
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">${group.map(cardHtml).join('')}</div>`;
+            }).join('') : `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
               ${filteredScripts.map(cardHtml).join('')}
-            </div>
+            </div>`}
           `}
         </div>
       `;
@@ -10354,6 +10400,11 @@
       let scriptsToPrint = allScripts;
       if (filter === 'filmed') {
         scriptsToPrint = allScripts.filter(s => Boolean(s.is_filmed));
+      } else if (filter === 'unfilmed') {
+        scriptsToPrint = allScripts.filter(s => !s.is_filmed);
+      } else if (filter === 'published') {
+        const pubIds = getPublishedScriptIds(client);
+        scriptsToPrint = allScripts.filter(s => pubIds.has(String(s.id)));
       } else if (filter === 'approved') {
         scriptsToPrint = allScripts.filter(s => s.client_decision === 'approved');
       } else if (filter === 'rejected') {
