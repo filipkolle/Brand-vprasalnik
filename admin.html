@@ -8507,7 +8507,9 @@
               </button>
               ${mmMenu(
                 mmItem('info', 'Smernice po fazah', 'openScriptGuidelinesModal()') +
-                (isEditing && activeScript ? mmItem('printer', 'Natisni ta scenarij', `printScript('${client.id}', '${activeScript.id}')`) : '')
+                (isEditing && activeScript && getScriptStage(activeScript, getPublishedScriptIds(client)) === 'unfilmed'
+                  ? mmItem('printer', 'Natisni ta scenarij', `printScript('${client.id}', '${activeScript.id}')`)
+                  : '')
               )}
             </div>
           </div>
@@ -9650,6 +9652,10 @@
             ? mmItem('send', 'Označi kot objavljen', `toggleScriptPublishedStatus('${client.id}', '${s.id}')`, 'ok')
             : '');
 
+        const printMenuItem = stage === 'unfilmed'
+          ? mmItem('printer', 'Natisni snemalno knjigo', `printScript('${client.id}', '${s.id}')`)
+          : '';
+
         const meta = [escapeHtml(s.format || 'Reels / Video'), s.pillar ? '#' + escapeHtml(s.pillar) : ''].filter(Boolean).join(' · ');
         const menu = mmMenu(
           mmItem('check', decision === 'approved' ? 'Odstrani potrditev' : 'Označi kot potrjen', `setScriptClientDecision('${client.id}', '${s.id}', 'approved')`, 'ok') +
@@ -9658,7 +9664,7 @@
           mmItem('clapperboard', isFilmed ? 'Odznači posnetek' : 'Označi kot posnet', `toggleScriptFilmedStatus('${client.id}', '${s.id}')`) +
           publishMenuItem +
           mmItem('calendar-plus', 'Dodaj v koledar', `planScriptToCalendar('${client.id}', '${s.id}')`) +
-          mmItem('printer', 'Natisni snemalno knjigo', `printScript('${client.id}', '${s.id}')`) +
+          printMenuItem +
           '<div class="mm-sep"></div>' +
           mmItem('trash-2', 'Izbriši scenarij', `handleDeleteScriptFromPage('${client.id}', '${s.id}')`, 'danger')
         );
@@ -9689,7 +9695,9 @@
               <button type="button" onclick="openNewScriptChoiceModal('${client.id}')" class="ui-btn ui-btn-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>Nov scenarij</span></button>
               ${mmMenu(
                 mmItem('lightbulb', `Zapisane ideje (${ideas.length})`, `openIdeasPage('${client.id}')`) +
-                mmItem('printer', 'Natisni vse prikazane', `printAllScripts('${client.id}', '${filter}')`)
+                ((filter !== 'filmed' && filter !== 'published')
+                  ? mmItem('printer', `Natisni neposnete (${filteredScripts.filter(s => stageOf(s) === 'unfilmed').length})`, `printAllScripts('${client.id}', '${filter}')`)
+                  : '')
               )}
             </div>
           </div>
@@ -10721,6 +10729,12 @@
       const script = scriptIndex >= 0 ? allScripts[scriptIndex] : null;
       if (!script) return;
 
+      const pubIds = getPublishedScriptIds(client);
+      if (getScriptStage(script, pubIds) !== 'unfilmed') {
+        showToast('Natisniti je mogoče samo neposnete scenarije — ta scenarij je že posnet.');
+        return;
+      }
+
       const container = document.getElementById('printReportContainer');
       container.innerHTML = `
         <div class="print-script-page" style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; line-height: 1.45; padding: 0;">
@@ -10731,25 +10745,27 @@
       executeCleanPrint();
     }
 
-    // --- NATIS VSEH SCENARIJEV (NASLOVNA STRAN + VSAK SCENARIJ V STRUKTURIRANI SNEMALNI KNJIGI) ---
+    // --- NATIS VSEH NEPOSNETIH SCENARIJEV (NASLOVNA STRAN + VSAK SCENARIJ V STRUKTURIRANI SNEMALNI KNJIGI) ---
     function printAllScripts(clientId, filter = 'all') {
       const client = clients.find(c => c.id === clientId);
       if (!client) return;
       const allScripts = client.crm?.scripts || [];
-      let scriptsToPrint = allScripts;
       const pubIds = getPublishedScriptIds(client);
-      if (filter === 'filmed' || filter === 'unfilmed' || filter === 'published') {
-        scriptsToPrint = allScripts.filter(s => getScriptStage(s, pubIds) === filter);
+
+      // Tiskajo se izključno še neposneti scenariji (posneti in objavljeni se ne tiskajo)
+      let scriptsToPrint = allScripts.filter(s => getScriptStage(s, pubIds) === 'unfilmed');
+      if (filter === 'filmed' || filter === 'published') {
+        scriptsToPrint = [];
       } else if (filter === 'approved') {
-        scriptsToPrint = allScripts.filter(s => s.client_decision === 'approved');
+        scriptsToPrint = scriptsToPrint.filter(s => s.client_decision === 'approved');
       } else if (filter === 'rejected') {
-        scriptsToPrint = allScripts.filter(s => s.client_decision === 'rejected');
+        scriptsToPrint = scriptsToPrint.filter(s => s.client_decision === 'rejected');
       } else if (filter === 'pending') {
-        scriptsToPrint = allScripts.filter(s => s.client_decision !== 'approved' && s.client_decision !== 'rejected');
+        scriptsToPrint = scriptsToPrint.filter(s => s.client_decision !== 'approved' && s.client_decision !== 'rejected');
       }
 
       if (scriptsToPrint.length === 0) {
-        showToast('Ni scenarijev za natis');
+        showToast('Ni neposnetih scenarijev za natis (posneti scenariji se ne tiskajo).');
         return;
       }
 
