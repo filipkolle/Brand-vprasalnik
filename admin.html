@@ -8272,15 +8272,15 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <div class="space-y-1">
             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Vizual (Kader & lokacija)</label>
-            <textarea rows="3" placeholder="Npr. Kuhinja: Barbara razpre prvi sendvič z mortadelo..." class="scene-visual-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+            <textarea rows="3" data-scene-field="visual" placeholder="Npr. Kuhinja: Barbara razpre prvi sendvič z mortadelo..." class="scene-visual-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
           </div>
           <div class="space-y-1">
             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Govor (Točne besede)</label>
-            <textarea rows="3" placeholder="Npr. Barbara: »Tukaj imamo preprosto mortadelo in sir.«" class="scene-speech-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+            <textarea rows="3" data-scene-field="speech" placeholder="Npr. Barbara: »Tukaj imamo preprosto mortadelo in sir.«" class="scene-speech-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
           </div>
           <div class="space-y-1">
             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Tekst na zaslonu</label>
-            <textarea rows="3" placeholder="Npr. 5 € KLASIKA (ali —)" class="scene-screen-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+            <textarea rows="3" data-scene-field="screen" placeholder="Npr. 5 € KLASIKA (ali —)" class="scene-screen-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
           </div>
         </div>
       `;
@@ -8762,15 +8762,15 @@
                           <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
                             <div class="space-y-1">
                               <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Vizual (Kader & lokacija)</label>
-                              <textarea rows="3" placeholder="Npr. Kuhinja: Barbara razpre prvi sendvič z mortadelo..." class="scene-visual-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">${escapeHtml(scene.visual)}</textarea>
+                              <textarea rows="3" data-scene-field="visual" placeholder="Npr. Kuhinja: Barbara razpre prvi sendvič z mortadelo..." class="scene-visual-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">${escapeHtml(scene.visual)}</textarea>
                             </div>
                             <div class="space-y-1">
                               <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Govor (Točne besede)</label>
-                              <textarea rows="3" placeholder="Npr. Barbara: »Tukaj imamo preprosto mortadelo in sir.«" class="scene-speech-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">${escapeHtml(scene.speech)}</textarea>
+                              <textarea rows="3" data-scene-field="speech" placeholder="Npr. Barbara: »Tukaj imamo preprosto mortadelo in sir.«" class="scene-speech-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">${escapeHtml(scene.speech)}</textarea>
                             </div>
                             <div class="space-y-1">
                               <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Tekst na zaslonu</label>
-                              <textarea rows="3" placeholder="Npr. 5 € KLASIKA (ali —)" class="scene-screen-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">${escapeHtml(scene.screen_text)}</textarea>
+                              <textarea rows="3" data-scene-field="screen" placeholder="Npr. 5 € KLASIKA (ali —)" class="scene-screen-input w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">${escapeHtml(scene.screen_text)}</textarea>
                             </div>
                           </div>
                         </div>
@@ -8982,7 +8982,8 @@
       }
 
       container.querySelectorAll('textarea').forEach(ta => {
-        ta.className = 'w-full bg-slate-950 border border-slate-800/90 rounded-2xl p-3.5 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 leading-relaxed';
+        const preservedClasses = ['scene-visual-input', 'scene-speech-input', 'scene-screen-input'].filter(cls => ta.classList.contains(cls));
+        ta.className = [...preservedClasses, 'w-full bg-slate-950 border border-slate-800/90 rounded-2xl p-3.5 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/50 leading-relaxed'].join(' ');
       });
 
       lucide.createIcons({ root: container });
@@ -9817,10 +9818,11 @@
         const coreScenes = [];
         const sceneCards = document.querySelectorAll('.manual-core-scene-card');
         sceneCards.forEach((card, idx) => {
+          const cardTextareas = card.querySelectorAll('textarea');
           const sLabel = card.querySelector('.scene-label-input')?.value?.trim() || ('Kader ' + (idx + 1));
-          const sVisual = card.querySelector('.scene-visual-input')?.value?.trim() || '';
-          const sSpeech = card.querySelector('.scene-speech-input')?.value?.trim() || '';
-          const sScreen = card.querySelector('.scene-screen-input')?.value?.trim() || '';
+          const sVisual = (card.querySelector('.scene-visual-input, [data-scene-field="visual"]') || cardTextareas[0])?.value?.trim() || '';
+          const sSpeech = (card.querySelector('.scene-speech-input, [data-scene-field="speech"]') || cardTextareas[1])?.value?.trim() || '';
+          const sScreen = (card.querySelector('.scene-screen-input, [data-scene-field="screen"]') || cardTextareas[2])?.value?.trim() || '';
           if (sVisual || sSpeech || sScreen) {
             coreScenes.push({
               label: sLabel,
@@ -9856,6 +9858,7 @@
         };
 
         // Zgradi strukturiran zapis za parseScriptForPrint (PDF izpis)
+        const flatCell = (v) => (v && v.trim()) ? v.trim().replace(/\s*\r?\n+\s*/g, ' ').replace(/\|/g, '/') : '—';
         const lines = [];
         if (concept) lines.push('KONCEPT: ' + concept);
         if (coreMessage) lines.push('KLJUČNO SPOROČILO: ' + coreMessage);
@@ -9863,17 +9866,17 @@
         lines.push('DEL | VIZUAL | GOVOR | TEKST NA ZASLONU');
 
         if (hookVisual || hookSpeech || hookScreen) {
-          lines.push('HOOK | ' + (hookVisual || '—') + ' | ' + (hookSpeech || '—') + ' | ' + (hookScreen || '—'));
+          lines.push('HOOK | ' + flatCell(hookVisual) + ' | ' + flatCell(hookSpeech) + ' | ' + flatCell(hookScreen));
         }
 
         if (coreScenes.length > 0) {
           coreScenes.forEach(cs => {
-            lines.push('JEDRO | ' + (cs.visual || '—') + ' | ' + (cs.speech || '—') + ' | ' + (cs.screen_text || '—'));
+            lines.push('JEDRO | ' + flatCell(cs.visual) + ' | ' + flatCell(cs.speech) + ' | ' + flatCell(cs.screen_text));
           });
         }
 
         if (ctaVisual || ctaSpeech || ctaScreen) {
-          lines.push('CTA | ' + (ctaVisual || '—') + ' | ' + (ctaSpeech || '—') + ' | ' + (ctaScreen || '—'));
+          lines.push('CTA | ' + flatCell(ctaVisual) + ' | ' + flatCell(ctaSpeech) + ' | ' + flatCell(ctaScreen));
         }
 
         lines.push('');
@@ -10045,6 +10048,63 @@
         location: '',
         notes: []
       };
+
+      // Če ima scenarij neposredno shranjene strukturirane kadre (ročni vnos), jih uporabi neposredno brez izgube vrstic/kadrov
+      if (script.structured_scenes) {
+        const ss = script.structured_scenes;
+        const ts = script.tech_specs || {};
+        const directRows = [];
+
+        if (ss.hook && (ss.hook.visual || ss.hook.speech || ss.hook.screen_text)) {
+          directRows.push({
+            section: 'HOOK',
+            del: 'Uvod (0–3 s)',
+            visual: ss.hook.visual || '—',
+            speech: ss.hook.speech || '—',
+            screen_text: ss.hook.screen_text || '—'
+          });
+        }
+        if (Array.isArray(ss.core_scenes)) {
+          ss.core_scenes.forEach((cs, idx) => {
+            if (cs && (cs.visual || cs.speech || cs.screen_text)) {
+              directRows.push({
+                section: 'JEDRO',
+                del: cs.label || ('Kader ' + (idx + 1)),
+                visual: cs.visual || '—',
+                speech: cs.speech || '—',
+                screen_text: cs.screen_text || '—'
+              });
+            }
+          });
+        }
+        if (ss.cta && (ss.cta.visual || ss.cta.speech || ss.cta.screen_text)) {
+          directRows.push({
+            section: 'CTA',
+            del: 'Zaključek / CTA',
+            visual: ss.cta.visual || '—',
+            speech: ss.cta.speech || '—',
+            screen_text: ss.cta.screen_text || '—'
+          });
+        }
+
+        if (directRows.length > 0) {
+          meta.koncept = rawConcept;
+          meta.location = ts.location || script.location || '';
+          meta.cast = ts.cast || script.cast || '';
+          meta.rekviziti = ts.props || script.props || '';
+          meta.izvedba = ts.execution || script.execution || '';
+          meta.referenca = ts.reference || script.reference || '';
+          return {
+            idxPadded,
+            title: cleanTitle,
+            format,
+            pillar,
+            meta,
+            rows: directRows,
+            rawFallback: ''
+          };
+        }
+      }
 
       // 1. Analiza polja Koncept (če obstaja)
       if (rawConcept) {
