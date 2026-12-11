@@ -3142,6 +3142,17 @@
           if (linkKey) usedLinkedKeys.add(linkKey);
           if (!p.custom_title && !isPillarTitle && recTitleKey) usedRecurrenceTitles.add(recTitleKey);
           const updated = { ...p, pillar: normPillar };
+          if (linkKey && !p.skip_auto_publish && p.date) {
+            const dp = String(p.date).split('-').map(Number);
+            const tp = String(p.time || '18:00').split(':').map(Number);
+            if (dp.length === 3 && !dp.some(isNaN)) {
+              const dt = new Date(dp[0], dp[1] - 1, dp[2], !isNaN(tp[0]) ? tp[0] : 18, !isNaN(tp[1]) ? tp[1] : 0, 0, 0);
+              if (dt.getTime() <= Date.now()) {
+                updated.prod_status = 'published';
+                updated.pub_status = 'published';
+              }
+            }
+          }
           updated.title = cleanClientCalendarPostTitle(updated);
           result[idx] = updated;
         }

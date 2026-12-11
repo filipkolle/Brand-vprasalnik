@@ -2714,6 +2714,10 @@
         crm.content_calendar = cleanedCalendar;
       }
 
+      if (syncAutoPublishedCalendarPosts(crm)) {
+        record._needsCalendarCleanupSync = true;
+      }
+
       const strategyStats = calculateStrategyStats(crm, answers);
       
       // Determine status strictly based on all 20 questions
@@ -9434,18 +9438,140 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function getPublishedScriptIds(client) {
-      const set = new Set();
-      (client?.crm?.content_calendar || []).forEach(p => {
-        if (p.prod_status !== 'published') return;
-        const key = (p.linked_id && p.linked_id.startsWith('script_')) ? p.linked_id : (p.script_id ? 'script_' + p.script_id : '');
-        if (key) set.add(key.replace(/^script_/, ''));
-      });
-      return set;
+    function getPostScheduledDateObj(post) {
+      if (!post || !post.date) return null;
+      const dParts = String(post.date).split('-').map(Number);
+      if (dParts.length !== 3 || dParts.some(isNaN)) return null;
+      const tParts = String(post.time || '18:00').split(':').map(Number);
+      const hh = !isNaN(tParts[0]) ? tParts[0] : 18;
+      const mm = !isNaN(tParts[1]) ? tParts[1] : 0;
+      return new Date(dParts[0], dParts[1] - 1, dParts[2], hh, mm, 0, 0);
     }
 
-    function getScriptStage(s, publishedIds) {
-      if (publishedIds.has(String(s.id))) return 'published';
+    function isCalendarPostDatePassed(post) {
+      const dt = getPostScheduledDateObj(post);
+      if (!dt) return false;
+      return dt.getTime() <= Date.now();
+    }
+
+    function getPostLinkedScriptId(post) {
+      if (!post) return '';
+      if (post.linked_id && String(post.linked_id).startsWith('script_')) {
+        return String(post.linked_id).replace(/^script_/, '');
+      }
+      if (post.script_id) return String(post.script_id);
+      return '';
+    }
+
+    function formatPublishDateTimeSl(dateStr, timeStr, isoFallback = null) {
+      let dStr = dateStr || '';
+      let tStr = timeStr || '';
+      if (!dStr && isoFallback) {
+        const dObj = new Date(isoFallback);
+        if (!isNaN(dObj.getTime())) {
+          dStr = formatYmd(dObj);
+          tStr = `${String(dObj.getHours()).padStart(2, '0')}:${String(dObj.getMinutes()).padStart(2, '0')}`;
+        }
+      }
+      if (!dStr) return '';
+      const parts = String(dStr).split('-');
+      const formattedDate = parts.length === 3
+        ? `${parseInt(parts[2], 10)}. ${parseInt(parts[1], 10)}. ${parts[0]}`
+        : dStr;
+      return tStr ? `${formattedDate} ob ${tStr}` : formattedDate;
+    }
+
+    function syncAutoPublishedCalendarPosts(crm) {
+      if (!crm || !Array.isArray(crm.content_calendar)) return false;
+      const scripts = Array.isArray(crm.scripts) ? crm.scripts : [];
+      let changed = false;
+
+      crm.content_calendar.forEach(p => {
+        const sid = getPostLinkedScriptId(p);
+        if (!sid) return;
+        const script = scripts.find(s => String(s.id) === sid);
+        const passed = isCalendarPostDatePassed(p);
+
+        if (passed && !p.skip_auto_publish) {
+          if (p.prod_status !== 'published' || p.pub_status !== 'published') {
+            p.prod_status = 'published';
+            p.pub_status = 'published';
+            changed = true;
+          }
+          if (script) {
+            const pTime = p.time || '18:00';
+            if (!script.is_published || script.published_date !== p.date || script.published_time !== pTime || !script.is_filmed) {
+              script.is_filmed = true;
+              script.is_published = true;
+              script.published_auto = true;
+              script.published_date = p.date;
+              script.published_time = pTime;
+              const dt = getPostScheduledDateObj(p);
+              if (dt) script.published_at = dt.toISOString();
+              changed = true;
+            }
+          }
+        } else if (!passed && p.prod_status === 'published' && script && script.published_auto) {
+          p.prod_status = 'planned';
+          p.pub_status = 'scheduled';
+          script.is_published = false;
+          script.published_auto = false;
+          script.published_date = null;
+          script.published_time = null;
+          script.published_at = null;
+          changed = true;
+        }
+      });
+
+      return changed;
+    }
+
+    function getPublishedScriptInfoMap(client) {
+      const map = new Map();
+      const calendar = client?.crm?.content_calendar || [];
+      const scripts = client?.crm?.scripts || [];
+
+      // 1. Scenariji, povezani z objavo na koledarju, katere datum je pretekel ali je označena kot objavljena
+      calendar.forEach(p => {
+        const sid = getPostLinkedScriptId(p);
+        if (!sid) return;
+        const isPastAuto = !p.skip_auto_publish && isCalendarPostDatePassed(p);
+        if (p.prod_status === 'published' || p.pub_status === 'published' || isPastAuto) {
+          const dt = getPostScheduledDateObj(p);
+          map.set(sid, {
+            date: p.date || '',
+            time: p.time || '18:00',
+            publishedAt: dt ? dt.toISOString() : (p.updated_at || null),
+            source: 'calendar',
+            post: p
+          });
+        }
+      });
+
+      // 2. Ročno označeni objavljeni scenariji (samo če so posneti)
+      scripts.forEach(s => {
+        const sid = String(s.id);
+        if (s.is_published && s.is_filmed && !map.has(sid)) {
+          const linkedPost = calendar.find(p => getPostLinkedScriptId(p) === sid);
+          map.set(sid, {
+            date: s.published_date || linkedPost?.date || '',
+            time: s.published_time || linkedPost?.time || '',
+            publishedAt: s.published_at || null,
+            source: 'manual',
+            post: linkedPost || null
+          });
+        }
+      });
+
+      return map;
+    }
+
+    function getPublishedScriptIds(client) {
+      return new Set(getPublishedScriptInfoMap(client).keys());
+    }
+
+    function getScriptStage(s, publishedIdsOrMap) {
+      if (publishedIdsOrMap && publishedIdsOrMap.has(String(s.id))) return 'published';
       return s.is_filmed ? 'filmed' : 'unfilmed';
     }
 
@@ -9455,13 +9581,15 @@
 
       currentScriptsFilter = filter;
       if (!client.crm) client.crm = {};
+      syncAutoPublishedCalendarPosts(client.crm);
       const scripts = client.crm.scripts || [];
       const ideas = client.crm.ideas || [];
+      const calendar = client.crm.content_calendar || [];
       const shootDayMap = getScriptShootDayMap(client);
 
       const isPending = s => s.client_decision !== 'approved' && s.client_decision !== 'rejected';
-      const publishedIds = getPublishedScriptIds(client);
-      const stageOf = s => getScriptStage(s, publishedIds);
+      const publishedInfoMap = getPublishedScriptInfoMap(client);
+      const stageOf = s => getScriptStage(s, publishedInfoMap);
       const counts = {
         all: scripts.length,
         unfilmed: scripts.filter(s => stageOf(s) === 'unfilmed').length,
@@ -9494,21 +9622,40 @@
         const isFilmed = Boolean(s.is_filmed);
         const decision = s.client_decision === 'approved' ? 'approved' : (s.client_decision === 'rejected' ? 'rejected' : 'pending');
         const stage = stageOf(s);
+        const pubInfo = publishedInfoMap.get(String(s.id));
+        const scheduledPost = calendar.find(p => getPostLinkedScriptId(p) === String(s.id));
         const decisionChip = decision === 'approved'
           ? '<span class="sc-chip ok"><i data-lucide="check" class="w-3 h-3"></i>Potrjen</span>'
           : (decision === 'rejected'
             ? '<span class="sc-chip bad"><i data-lucide="x" class="w-3 h-3"></i>Zavrnjen</span>'
             : '<span class="sc-chip wait"><i data-lucide="clock" class="w-3 h-3"></i>V pregledu</span>');
         const stageBadge = `<span class="sc-stage st-${stage}"><i data-lucide="${stageIcons[stage]}" class="w-3 h-3"></i>${stageLabels[stage]}</span>`;
-        const prodChip = (stage === 'unfilmed' && days.length > 0)
-          ? `<span class="sc-chip plan"><i data-lucide="calendar" class="w-3 h-3"></i>Snemanje ${formatShortDay(days[0].date)}</span>`
-          : '';
+
+        let prodChip = '';
+        if (stage === 'published') {
+          const pubDateTimeLabel = formatPublishDateTimeSl(pubInfo?.date, pubInfo?.time, pubInfo?.publishedAt);
+          if (pubDateTimeLabel) {
+            prodChip = `<span class="sc-chip plan"><i data-lucide="calendar-check" class="w-3 h-3"></i>${escapeHtml(pubDateTimeLabel)}</span>`;
+          }
+        } else if (stage === 'filmed' && scheduledPost && scheduledPost.date) {
+          prodChip = `<span class="sc-chip plan"><i data-lucide="calendar" class="w-3 h-3"></i>Planirano ${formatShortDay(scheduledPost.date)} ob ${escapeHtml(scheduledPost.time || '18:00')}</span>`;
+        } else if (stage === 'unfilmed' && days.length > 0) {
+          prodChip = `<span class="sc-chip plan"><i data-lucide="calendar" class="w-3 h-3"></i>Snemanje ${formatShortDay(days[0].date)}</span>`;
+        }
+
+        const publishMenuItem = stage === 'published'
+          ? mmItem('rotate-ccw', 'Odstrani oznako objavljen', `toggleScriptPublishedStatus('${client.id}', '${s.id}')`)
+          : (isFilmed
+            ? mmItem('send', 'Označi kot objavljen', `toggleScriptPublishedStatus('${client.id}', '${s.id}')`, 'ok')
+            : '');
+
         const meta = [escapeHtml(s.format || 'Reels / Video'), s.pillar ? '#' + escapeHtml(s.pillar) : ''].filter(Boolean).join(' · ');
         const menu = mmMenu(
           mmItem('check', decision === 'approved' ? 'Odstrani potrditev' : 'Označi kot potrjen', `setScriptClientDecision('${client.id}', '${s.id}', 'approved')`, 'ok') +
           mmItem('x', decision === 'rejected' ? 'Odstrani zavrnitev' : 'Označi kot zavrnjen', `setScriptClientDecision('${client.id}', '${s.id}', 'rejected')`) +
           '<div class="mm-sep"></div>' +
           mmItem('clapperboard', isFilmed ? 'Odznači posnetek' : 'Označi kot posnet', `toggleScriptFilmedStatus('${client.id}', '${s.id}')`) +
+          publishMenuItem +
           mmItem('calendar-plus', 'Dodaj v koledar', `planScriptToCalendar('${client.id}', '${s.id}')`) +
           mmItem('printer', 'Natisni snemalno knjigo', `printScript('${client.id}', '${s.id}')`) +
           '<div class="mm-sep"></div>' +
@@ -10398,13 +10545,9 @@
       if (!client) return;
       const allScripts = client.crm?.scripts || [];
       let scriptsToPrint = allScripts;
-      if (filter === 'filmed') {
-        scriptsToPrint = allScripts.filter(s => Boolean(s.is_filmed));
-      } else if (filter === 'unfilmed') {
-        scriptsToPrint = allScripts.filter(s => !s.is_filmed);
-      } else if (filter === 'published') {
-        const pubIds = getPublishedScriptIds(client);
-        scriptsToPrint = allScripts.filter(s => pubIds.has(String(s.id)));
+      const pubIds = getPublishedScriptIds(client);
+      if (filter === 'filmed' || filter === 'unfilmed' || filter === 'published') {
+        scriptsToPrint = allScripts.filter(s => getScriptStage(s, pubIds) === filter);
       } else if (filter === 'approved') {
         scriptsToPrint = allScripts.filter(s => s.client_decision === 'approved');
       } else if (filter === 'rejected') {
@@ -10921,7 +11064,9 @@
 
         // Posodobi datum posamezne objave
         post.date = targetDateStr;
+        delete post.skip_auto_publish;
         post.updated_at = new Date().toISOString();
+        syncAutoPublishedCalendarPosts(client.crm);
 
         // Takoj osveži prikaz koledarja
         if (activeTopTab === 'calendar') renderGlobalCalendar();
@@ -11017,6 +11162,7 @@
         ? window.postModalSelectedPlatforms
         : [document.getElementById('postModalPlatform')?.value || 'Instagram'];
 
+      const isPastWithScript = Boolean(linkedVal && isCalendarPostDatePassed({ date: dateStr, time: timeVal }));
       const basePostObj = {
         title: postTitle,
         custom_title: hasCustomTitle,
@@ -11029,8 +11175,9 @@
         linked_id: linkedVal,
         script_id: linkedVal ? linkedVal.replace('script_', '') : null,
         idea_id: null,
-        prod_status: existingPost?.prod_status || 'planned',
-        pub_status: existingPost?.pub_status || 'scheduled',
+        prod_status: isPastWithScript ? 'published' : (existingPost?.prod_status === 'published' && linkedVal ? 'planned' : (existingPost?.prod_status || 'planned')),
+        pub_status: isPastWithScript ? 'published' : (existingPost?.pub_status === 'published' && linkedVal ? 'scheduled' : (existingPost?.pub_status || 'scheduled')),
+        skip_auto_publish: false,
         brief: existingPost?.brief || '',
         caption: existingPost?.caption || '',
         cta: existingPost?.cta || '',
@@ -11319,6 +11466,20 @@
         }
       }
 
+      // Če je bila odstranjena ali zamenjana povezava na prejšnji samodejno objavljen scenarij, ga vrni med posnete
+      if (orig.linked_id && orig.linked_id.startsWith('script_') && orig.linked_id !== linkedVal) {
+        const prevSid = orig.linked_id.replace(/^script_/, '');
+        const prevScript = (client.crm.scripts || []).find(s => String(s.id) === prevSid);
+        if (prevScript && prevScript.published_auto) {
+          prevScript.is_published = false;
+          prevScript.published_auto = false;
+          prevScript.published_date = null;
+          prevScript.published_time = null;
+          prevScript.published_at = null;
+        }
+      }
+
+      syncAutoPublishedCalendarPosts(client.crm);
       closePostModal();
 
       try {
@@ -11367,6 +11528,19 @@
         client.crm.content_calendar = client.crm.content_calendar.filter(p => !(p.recurrence_id === post.recurrence_id && p.date >= post.date));
       } else {
         client.crm.content_calendar = client.crm.content_calendar.filter(p => p.id !== postId);
+      }
+
+      // Če je bila izbrisana objava povezana s samodejno objavljenim scenarijem, ga vrni med posnete
+      const deletedSid = getPostLinkedScriptId(post);
+      if (deletedSid) {
+        const linkedScript = (client.crm.scripts || []).find(s => String(s.id) === deletedSid);
+        if (linkedScript && linkedScript.published_auto) {
+          linkedScript.is_published = false;
+          linkedScript.published_auto = false;
+          linkedScript.published_date = null;
+          linkedScript.published_time = null;
+          linkedScript.published_at = null;
+        }
       }
 
       closePostModal();
@@ -11787,6 +11961,24 @@
       script.is_filmed = !script.is_filmed;
       script.filmed_at = script.is_filmed ? new Date().toISOString() : null;
 
+      // Če je scenarij odznačen kot neposnet, ne more ostati označen kot objavljen
+      if (!script.is_filmed) {
+        script.is_published = false;
+        script.published_auto = false;
+        script.published_date = null;
+        script.published_time = null;
+        script.published_at = null;
+        (client.crm.content_calendar || []).forEach(p => {
+          if (getPostLinkedScriptId(p) === String(script.id)) {
+            if (p.prod_status === 'published' || p.pub_status === 'published') {
+              p.prod_status = 'planned';
+              p.pub_status = 'scheduled';
+            }
+            p.skip_auto_publish = true;
+          }
+        });
+      }
+
       if (activeTopTab === 'scripts') {
         renderScriptsListPage(client, currentScriptsFilter);
       }
@@ -11807,13 +11999,94 @@
         if (error) throw error;
         client.answers = answersPayload;
         showToast(script.is_filmed
-          ? 'Scenarij označen kot posnet — zdaj ga lahko povežete z objavo!'
+          ? 'Scenarij označen kot posnet — zdaj ga lahko povežete z objavo ali označite kot objavljen!'
           : 'Oznaka »Posneto« je odstranjena.'
         );
         if (activeTopTab === 'workspace') renderWorkspace();
       } catch (err) {
         console.error('Napaka pri posodobitvi statusa snemanja:', err);
         showToast('Napaka pri shranjevanju statusa scenarija');
+      }
+    }
+
+    async function toggleScriptPublishedStatus(clientId, scriptId) {
+      const client = clients.find(c => c.id === clientId);
+      if (!client || !client.crm?.scripts || !supabaseClient) return;
+      const script = client.crm.scripts.find(s => String(s.id) === String(scriptId));
+      if (!script) return;
+
+      const publishedMap = getPublishedScriptInfoMap(client);
+      const isCurrentlyPublished = publishedMap.has(String(script.id));
+      const calendar = client.crm.content_calendar || [];
+      const linkedPost = calendar.find(p => getPostLinkedScriptId(p) === String(script.id));
+
+      if (!isCurrentlyPublished) {
+        // Kot objavljen je mogoče označiti SAMO posnet scenarij
+        if (!script.is_filmed) {
+          showToast('Kot objavljen je mogoče označiti samo posnet scenarij. Najprej ga označite kot posnet.');
+          return;
+        }
+
+        const now = new Date();
+        const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const pubDate = linkedPost?.date || formatYmd(now);
+        const pubTime = linkedPost?.time || nowTime;
+
+        script.is_published = true;
+        script.published_auto = false;
+        script.published_date = pubDate;
+        script.published_time = pubTime;
+        script.published_at = now.toISOString();
+
+        if (linkedPost) {
+          linkedPost.prod_status = 'published';
+          linkedPost.pub_status = 'published';
+          delete linkedPost.skip_auto_publish;
+        }
+      } else {
+        script.is_published = false;
+        script.published_auto = false;
+        script.published_date = null;
+        script.published_time = null;
+        script.published_at = null;
+
+        if (linkedPost) {
+          linkedPost.prod_status = 'planned';
+          linkedPost.pub_status = 'scheduled';
+          linkedPost.skip_auto_publish = true;
+        }
+      }
+
+      if (activeTopTab === 'scripts') {
+        renderScriptsListPage(client, currentScriptsFilter);
+      }
+
+      try {
+        const answersPayload = {
+          ...client.answers,
+          crm: client.crm
+        };
+        const { error } = await supabaseClient
+          .from('marketing_questionnaires')
+          .update({
+            answers: answersPayload,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', client.id);
+
+        if (error) throw error;
+        client.answers = answersPayload;
+        if (script.is_published) {
+          const label = formatPublishDateTimeSl(script.published_date, script.published_time, script.published_at);
+          showToast(`Scenarij označen kot objavljen (${label})!`);
+        } else {
+          showToast('Oznaka »Objavljeno« je odstranjena — scenarij je vrnjen med posnete.');
+        }
+        if (activeTopTab === 'workspace') renderWorkspace();
+        if (activeTopTab === 'calendar') renderGlobalCalendar();
+      } catch (err) {
+        console.error('Napaka pri posodobitvi statusa objave scenarija:', err);
+        showToast('Napaka pri shranjevanju statusa objave');
       }
     }
 
