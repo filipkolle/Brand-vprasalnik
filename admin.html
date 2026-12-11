@@ -897,6 +897,56 @@
       }
       #workspaceSidebar { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important; }
     }
+
+    /* =====================================================================
+       PRENOVA v2 — čistejši vmesnik (gumbi, meniji, scenariji)
+       ===================================================================== */
+    .ui-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; font-size:12px; font-weight:600; line-height:1.2; border-radius:10px; border:1px solid #e2e8f0; background:#fff; color:#334155; transition:background .15s,border-color .15s,color .15s; cursor:pointer; white-space:nowrap; }
+    .ui-btn:hover { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
+    .ui-btn:active { transform:scale(.97); }
+    .ui-btn-primary { background:#4f46e5; border-color:#4f46e5; color:#fff; box-shadow:0 1px 2px rgba(79,70,229,.3); }
+    .ui-btn-primary:hover { background:#4338ca; border-color:#4338ca; color:#fff; }
+    .ui-btn-ghost { background:transparent; border-color:transparent; color:#64748b; padding:8px 10px; }
+    .ui-btn-ghost:hover { background:#f1f5f9; border-color:transparent; color:#0f172a; }
+    .ui-btn-amber.is-on { background:#fef3c7; border-color:#fcd34d; color:#92400e; }
+    .ui-icon-btn { width:34px; height:34px; padding:0; justify-content:center; }
+    .ui-panel { background:#fff; border:1px solid #e2e8f0; border-radius:16px; }
+    .mm-wrap { position:relative; display:inline-block; }
+    .mm-menu { position:absolute; right:0; top:calc(100% + 6px); min-width:220px; z-index:70; background:#fff; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 14px 34px -10px rgba(15,23,42,.22); padding:6px; }
+    .mm-item { display:flex; width:100%; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; font-size:12px; font-weight:600; color:#334155; text-align:left; background:transparent; border:0; cursor:pointer; }
+    .mm-item:hover { background:#f1f5f9; color:#0f172a; }
+    .mm-item i, .mm-item svg { color:#64748b; flex-shrink:0; }
+    .mm-item.ok i, .mm-item.ok svg { color:#059669; }
+    .mm-item.danger { color:#e11d48; }
+    .mm-item.danger i, .mm-item.danger svg { color:#e11d48; }
+    .mm-item.danger:hover { background:#fff1f2; }
+    .mm-sep { height:1px; background:#e2e8f0; margin:5px 4px; }
+    .sc-tabs { display:inline-flex; flex-wrap:wrap; gap:2px; padding:3px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:12px; }
+    .sc-tab { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:9px; font-size:12px; font-weight:600; color:#64748b; background:transparent; border:0; cursor:pointer; transition:.15s; }
+    .sc-tab:hover { color:#0f172a; }
+    .sc-tab .n { font-size:11px; font-weight:700; color:#94a3b8; }
+    .sc-tab.on { background:#fff; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,.1); }
+    .sc-tab.on .n { color:#4f46e5; }
+    .sc-card { position:relative; display:flex; flex-direction:column; gap:12px; min-height:120px; background:#fff; border:1px solid #e2e8f0; border-left:4px solid #cbd5e1; border-radius:14px; padding:14px 14px 14px 16px; cursor:pointer; transition:box-shadow .15s,border-color .15s; }
+    .sc-card:hover { border-color:#c7d2fe; border-left-color:inherit; box-shadow:0 8px 22px -10px rgba(79,70,229,.3); }
+    .sc-card.approved { border-left-color:#10b981; }
+    .sc-card.rejected { border-left-color:#f43f5e; }
+    .sc-card.pending { border-left-color:#f59e0b; }
+    .sc-title { font-size:14px; font-weight:700; line-height:1.35; color:#0f172a; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .sc-meta { font-size:11px; font-weight:600; color:#64748b; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
+    .sc-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid transparent; background:#f1f5f9; color:#64748b; }
+    .sc-chip.ok { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
+    .sc-chip.bad { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
+    .sc-chip.wait { background:#fffbeb; color:#b45309; border-color:#fde68a; }
+    .sc-chip.film { background:#f0fdfa; color:#0f766e; border-color:#99f6e4; }
+    .sc-chip.plan { background:#eef2ff; color:#4338ca; border-color:#c7d2fe; }
+    .page-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:12px 16px; }
+    .quota-pill { display:inline-flex; align-items:center; gap:10px; padding:6px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; font-size:12px; }
+    .quota-track { width:72px; height:6px; border-radius:999px; background:#e2e8f0; overflow:hidden; }
+    .quota-fill { height:100%; border-radius:999px; background:#6366f1; }
+    .quota-fill.done { background:#10b981; }
+    .cl-card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; transition:box-shadow .15s,border-color .15s; }
+    .cl-card:hover { border-color:#c7d2fe; box-shadow:0 8px 22px -10px rgba(79,70,229,.25); }
   </style>
 </head>
 
@@ -908,16 +958,10 @@
       
       <!-- Brand & Title -->
       <div class="crm-brand flex items-center gap-3 cursor-pointer" onclick="navigateHome()">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-primary-600 to-indigo-800 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
           <i data-lucide="compass" class="w-5 h-5"></i>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight tracking-tight">Brand CRM</h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Agencijski Portal</span>
-          </div>
-          <p class="text-[11px] font-medium text-slate-500">Upravljanje naročnikov, strategij in koledarja vsebin</p>
-        </div>
+        <h1 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight tracking-tight">Brand CRM</h1>
       </div>
 
       <!-- Main Navigation Tabs -->
@@ -941,19 +985,19 @@
       </nav>
 
       <!-- Right Header Actions -->
-      <div class="crm-header-actions flex items-center gap-2 sm:gap-2.5">
-        <button onclick="fetchClients(true)" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 rounded-xl transition border border-slate-300 shadow-2xs active:scale-95" title="Osveži podatke iz baze">
-          <i id="refreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Osveži</span>
+      <div class="crm-header-actions flex items-center gap-2">
+        <button onclick="fetchClients(true)" type="button" class="ui-btn ui-btn-ghost ui-icon-btn" title="Osveži podatke iz baze" aria-label="Osveži">
+          <i id="refreshIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
         </button>
-
-        <a href="index.html" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 rounded-xl transition border border-slate-300 shadow-2xs active:scale-95" title="Odpri splošni vprašalnik">
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span class="hidden md:inline">Javni vprašalnik</span>
-        </a>
-
-        <button onclick="openCreateModal()" type="button" aria-label="Nov naročnik" title="Nov naročnik" class="crm-newclient-btn inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl shadow-md shadow-emerald-900/10 transition-all active:scale-95 border border-emerald-500/30">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <div class="mm-wrap" onclick="event.stopPropagation()">
+          <button type="button" class="ui-btn ui-btn-ghost ui-icon-btn" onclick="toggleMoreMenu(this, event)" title="Več" aria-label="Več"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+          <div class="mm-menu hidden">
+            <a href="index.html" target="_blank" class="mm-item"><i data-lucide="external-link" class="w-4 h-4"></i><span>Odpri javni vprašalnik</span></a>
+          </div>
+        </div>
+        <button onclick="openCreateModal()" type="button" aria-label="Nov naročnik" title="Nov naročnik"
+          class="crm-newclient-btn ui-btn ui-btn-primary" style="padding:9px 16px; font-size:13px; font-weight:700;">
+          <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Nov naročnik</span>
         </button>
       </div>
@@ -2426,6 +2470,33 @@
       });
     });
 
+
+    // -------------------------------------------------------------
+    // UI HELPERJI (spustni meniji "več")
+    // -------------------------------------------------------------
+    function closeAllMoreMenus() {
+      document.querySelectorAll('.mm-menu').forEach(m => m.classList.add('hidden'));
+    }
+    function toggleMoreMenu(btn, ev) {
+      if (ev) ev.stopPropagation();
+      const menu = btn.nextElementSibling;
+      if (!menu) return;
+      const wasOpen = !menu.classList.contains('hidden');
+      closeAllMoreMenus();
+      if (!wasOpen) menu.classList.remove('hidden');
+    }
+    function mmItem(icon, label, onclick, cls = '') {
+      return `<button type="button" class="mm-item ${cls}" onclick="closeAllMoreMenus(); ${onclick}"><i data-lucide="${icon}" class="w-4 h-4"></i><span>${label}</span></button>`;
+    }
+    function mmMenu(itemsHtml, align = 'right') {
+      return `<div class="mm-wrap" onclick="event.stopPropagation()">
+        <button type="button" class="ui-btn ui-btn-ghost ui-icon-btn" onclick="toggleMoreMenu(this, event)" title="Več možnosti" aria-label="Več možnosti"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
+        <div class="mm-menu hidden" style="${align === 'left' ? 'left:0;right:auto;' : ''}">${itemsHtml}</div>
+      </div>`;
+    }
+    document.addEventListener('click', closeAllMoreMenus);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllMoreMenus(); });
+
     // -------------------------------------------------------------
     // DATA FETCHING & SYNCHRONIZATION
     // -------------------------------------------------------------
@@ -3283,11 +3354,9 @@
                 ${escapeHtml(c.company_name || 'Neimenovano podjetje')}
               </h3>
 
-              <div class="space-y-1 text-xs text-slate-400 mt-2">
-                ${c.contact_person ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>${escapeHtml(c.contact_person)}</p>` : ''}
-                ${c.phone ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>${escapeHtml(c.phone)}</p>` : ''}
-                ${c.email ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>${escapeHtml(c.email)}</p>` : ''}
-                ${c.website ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="globe" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>${escapeHtml(c.website)}</p>` : ''}
+              <div class="space-y-1 text-xs text-slate-500 mt-1.5">
+                ${c.contact_person ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>${escapeHtml(c.contact_person)}</p>` : ''}
+                ${c.email ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>${escapeHtml(c.email)}</p>` : ''}
               </div>
 
               <!-- Progress Meters -->
@@ -3322,13 +3391,11 @@
               </div>
 
               <div class="flex items-center gap-1.5">
-                <button onclick="copyClientLink('${c.id}')" title="Kopiraj povezavo do vprašalnika" class="p-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                </button>
-                <button onclick="openEditClientModal('${c.id}')" title="Uredi podatke naročnika" class="p-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition">
-                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-                </button>
-                <button onclick="openClientWorkspace('${c.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-md transition active:scale-95">
+                ${mmMenu(
+                  mmItem('copy', 'Kopiraj povezavo do vprašalnika', `copyClientLink('${c.id}')`) +
+                  mmItem('edit-3', 'Uredi podatke naročnika', `openEditClientModal('${c.id}')`)
+                )}
+                <button onclick="openClientWorkspace('${c.id}')" class="ui-btn ui-btn-primary">
                   <span>Delovni prostor</span>
                   <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                 </button>
@@ -8284,28 +8351,8 @@
 
       const sidebar = document.getElementById('studioIdeasSidebar');
       const toggleBtn = document.getElementById('studioIdeasSidebarToggleBtn');
-      const toggleText = document.getElementById('studioIdeasSidebarToggleText');
-      const toggleIcon = document.getElementById('studioIdeasSidebarToggleIcon');
-
-      if (sidebar) {
-        if (studioIdeasSidebarOpen) {
-          sidebar.classList.remove('hidden');
-        } else {
-          sidebar.classList.add('hidden');
-        }
-      }
-      if (toggleBtn) {
-        if (studioIdeasSidebarOpen) {
-          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-amber-950 bg-amber-400 hover:bg-amber-300 border border-amber-400 rounded-xl transition active:scale-95 shadow-md shadow-amber-950/20';
-          if (toggleText) toggleText.textContent = 'Skrij ideje';
-          if (toggleIcon) toggleIcon.setAttribute('data-lucide', 'panel-left-close');
-        } else {
-          toggleBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl transition active:scale-95 shadow-xs';
-          if (toggleText) toggleText.textContent = 'Zapisane ideje';
-          if (toggleIcon) toggleIcon.setAttribute('data-lucide', 'lightbulb');
-        }
-        lucide.createIcons({ root: toggleBtn });
-      }
+      if (sidebar) sidebar.classList.toggle('hidden', !studioIdeasSidebarOpen);
+      if (toggleBtn) toggleBtn.classList.toggle('is-on', studioIdeasSidebarOpen);
     }
 
     function applyIdeaToScriptStudio(ideaId) {
@@ -8409,68 +8456,41 @@
       container.innerHTML = `
         <div class="space-y-6">
 
-          <!-- MINIMALIST HERO BAR -->
-          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-4">
-            
-            <!-- Left: Back button + Month selector + Quota badge -->
+          <!-- HERO BAR (poenostavljen) -->
+          <div class="page-bar">
             <div class="flex flex-wrap items-center gap-3">
-              <button onclick="openClientWorkspace('${client.id}', 'calendar')" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition active:scale-95 shadow-xs">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>Nazaj</span>
+              <button onclick="openClientWorkspace('${client.id}', 'calendar')" type="button" class="ui-btn ui-btn-ghost">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Nazaj</span>
               </button>
 
-              <div class="h-6 w-[1px] bg-slate-800 hidden sm:block"></div>
-
-              <!-- Month Switcher for Monthly Quota -->
-              <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-2xl border border-slate-800">
-                <button type="button" onclick="changeScriptStudioMonth(-1, '${client.id}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 flex items-center justify-center transition" title="Prejšnji mesec">
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <span class="text-xs font-black text-white px-2 tracking-wide font-mono">${monthNameYear}</span>
-                <button type="button" onclick="changeScriptStudioMonth(1, '${client.id}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 flex items-center justify-center transition" title="Naslednji mesec">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
+              <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200" style="background:#f8fafc;">
+                <button type="button" onclick="changeScriptStudioMonth(-1, '${client.id}')" class="ui-btn ui-btn-ghost ui-icon-btn" style="width:28px;height:28px;" title="Prejšnji mesec"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                <span class="text-xs font-bold px-2" style="color:#0f172a;">${monthNameYear}</span>
+                <button type="button" onclick="changeScriptStudioMonth(1, '${client.id}')" class="ui-btn ui-btn-ghost ui-icon-btn" style="width:28px;height:28px;" title="Naslednji mesec"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
               </div>
 
-              <!-- Monthly Quota Norma Tracker -->
-              <div class="flex items-center gap-2.5 px-3.5 py-1.5 bg-slate-950 border border-slate-800 rounded-2xl text-xs">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Norma:</span>
-                <span class="font-extrabold text-white text-xs">${monthScripts.length} / ${monthlyQuota} scenarijev</span>
-                <div class="w-16 bg-slate-800 h-2 rounded-full overflow-hidden">
-                  <div class="${isNormaMet ? 'bg-emerald-400' : 'bg-indigo-500'} h-full rounded-full transition-all" style="width: ${normaPercent}%"></div>
-                </div>
-                <span class="text-[10px] font-bold ${isNormaMet ? 'text-emerald-400' : 'text-indigo-400'}">${normaPercent}%</span>
+              <div class="quota-pill" title="Mesečna norma scenarijev">
+                <span style="font-weight:700;color:#0f172a;">${monthScripts.length} / ${monthlyQuota}</span>
+                <span style="color:#64748b;">scenarijev</span>
+                <div class="quota-track"><div class="quota-fill ${isNormaMet ? 'done' : ''}" style="width:${normaPercent}%"></div></div>
               </div>
             </div>
 
-            <!-- Right: Action buttons -->
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openScriptGuidelinesModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition shadow-xs" title="Odpri navodila za pisanje scenarija po fazah">
-                <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-400"></i>
-                <span>Smernice po fazah</span>
+              <button id="studioIdeasSidebarToggleBtn" type="button" onclick="toggleStudioIdeasSidebar()" class="ui-btn ui-btn-amber ${studioIdeasSidebarOpen ? 'is-on' : ''}">
+                <i id="studioIdeasSidebarToggleIcon" data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                <span id="studioIdeasSidebarToggleText">Ideje (${activeIdeas.length})</span>
               </button>
-
-              <button type="button" onclick="openScriptsListPage('${client.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 rounded-xl transition active:scale-95 shadow-xs">
-                <i data-lucide="film" class="w-3.5 h-3.5 text-purple-400"></i>
-                <span>Napisani scenariji (${scripts.length})</span>
+              <button type="button" onclick="openScriptsListPage('${client.id}')" class="ui-btn">
+                <i data-lucide="film" class="w-3.5 h-3.5"></i><span>Scenariji (${scripts.length})</span>
               </button>
-
-              <button id="studioIdeasSidebarToggleBtn" type="button" onclick="toggleStudioIdeasSidebar()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold ${studioIdeasSidebarOpen ? 'text-amber-950 bg-amber-400 hover:bg-amber-300 border-amber-400 shadow-md shadow-amber-950/20' : 'text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 shadow-xs'} border rounded-xl transition active:scale-95" title="Pokaži ali skrij zapisane ideje levo od scenarija">
-                <i id="studioIdeasSidebarToggleIcon" data-lucide="${studioIdeasSidebarOpen ? 'panel-left-close' : 'lightbulb'}" class="w-3.5 h-3.5"></i>
-                <span id="studioIdeasSidebarToggleText">${studioIdeasSidebarOpen ? 'Skrij ideje' : 'Zapisane ideje'} (${activeIdeas.length})</span>
+              <button type="button" onclick="openNewScriptChoiceModal('${client.id}')" class="ui-btn ui-btn-primary">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Nov scenarij</span>
               </button>
-
-              ${isEditing && activeScript ? `
-                <button type="button" onclick="printScript('${client.id}', '${activeScript.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition active:scale-95 shadow-xs" title="Natisni ta scenarij v PDF">
-                  <i data-lucide="printer" class="w-3.5 h-3.5 text-purple-400"></i>
-                  <span>Natisni</span>
-                </button>
-              ` : ''}
-
-              <button type="button" onclick="openNewScriptChoiceModal('${client.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition active:scale-95 shadow-md shadow-indigo-950/40">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>Nov scenarij</span>
-              </button>
+              ${mmMenu(
+                mmItem('info', 'Smernice po fazah', 'openScriptGuidelinesModal()') +
+                (isEditing && activeScript ? mmItem('printer', 'Natisni ta scenarij', `printScript('${client.id}', '${activeScript.id}')`) : '')
+              )}
             </div>
           </div>
 
@@ -8532,24 +8552,17 @@
             <!-- DESNO/GLAVNO: SCRIPTWRITER FORM -->
             <div class="flex-1 w-full space-y-5">
             
-            <!-- IZBIRA NAČINA (SWITCHER: NAPIŠI SAM vs. SESTAVI PROMPT) -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-4">
-              <div class="flex items-center gap-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Način priprave:</span>
-                <span class="text-xs font-black ${currentMode === 'manual' ? 'text-indigo-400' : 'text-purple-400'}">
-                  ${currentMode === 'manual' ? '✍️ Napiši sam (ročni vnos po kadrih)' : '⚡ Sestavi AI prompt (hitri AI asistent)'}
-                </span>
-              </div>
-              <div class="flex items-center gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
-                <button type="button" onclick="switchScriptStudioMode('manual')" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${currentMode === 'manual' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-900'}">
-                  <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
-                  <span>Napiši sam</span>
+            <!-- IZBIRA NAČINA -->
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div class="sc-tabs">
+                <button type="button" onclick="switchScriptStudioMode('manual')" class="sc-tab ${currentMode === 'manual' ? 'on' : ''}">
+                  <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>Napiši sam</span>
                 </button>
-                <button type="button" onclick="switchScriptStudioMode('prompt')" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${currentMode === 'prompt' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-900'}">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                  <span>Sestavi prompt</span>
+                <button type="button" onclick="switchScriptStudioMode('prompt')" class="sc-tab ${currentMode === 'prompt' ? 'on' : ''}">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Sestavi AI prompt</span>
                 </button>
               </div>
+              <span class="text-[11px]" style="color:#64748b;">${currentMode === 'manual' ? 'Ročni vnos po kadrih' : 'Hitri AI asistent'}</span>
             </div>
 
             <form id="scriptPageForm" onsubmit="event.preventDefault(); handleSaveScriptPage('${client.id}');" class="space-y-5">
@@ -9418,16 +9431,20 @@
       const ideas = client.crm.ideas || [];
       const shootDayMap = getScriptShootDayMap(client);
 
-      const filmedCount = scripts.filter(s => Boolean(s.is_filmed)).length;
-      const approvedCount = scripts.filter(s => s.client_decision === 'approved').length;
-      const rejectedCount = scripts.filter(s => s.client_decision === 'rejected').length;
-      const pendingCount = scripts.filter(s => !s.client_decision || (s.client_decision !== 'approved' && s.client_decision !== 'rejected')).length;
+      const isPending = s => s.client_decision !== 'approved' && s.client_decision !== 'rejected';
+      const counts = {
+        all: scripts.length,
+        pending: scripts.filter(isPending).length,
+        approved: scripts.filter(s => s.client_decision === 'approved').length,
+        rejected: scripts.filter(s => s.client_decision === 'rejected').length,
+        filmed: scripts.filter(s => Boolean(s.is_filmed)).length
+      };
 
       let filteredScripts = scripts;
       if (filter === 'filmed') filteredScripts = scripts.filter(s => Boolean(s.is_filmed));
       else if (filter === 'approved') filteredScripts = scripts.filter(s => s.client_decision === 'approved');
       else if (filter === 'rejected') filteredScripts = scripts.filter(s => s.client_decision === 'rejected');
-      else if (filter === 'pending') filteredScripts = scripts.filter(s => !s.client_decision || (s.client_decision !== 'approved' && s.client_decision !== 'rejected'));
+      else if (filter === 'pending') filteredScripts = scripts.filter(isPending);
 
       const formatShortDay = (ymd) => {
         if (!ymd) return '';
@@ -9435,214 +9452,86 @@
         return parts.length === 3 ? `${parseInt(parts[2], 10)}. ${parseInt(parts[1], 10)}.` : ymd;
       };
 
+      const tabs = [
+        ['all', 'Vsi'], ['pending', 'V pregledu'], ['approved', 'Potrjeni'], ['rejected', 'Zavrnjeni'], ['filmed', 'Posneti']
+      ];
+
+      const cardHtml = (s) => {
+        const days = shootDayMap.get(s.id) || [];
+        const isFilmed = Boolean(s.is_filmed);
+        const decision = s.client_decision === 'approved' ? 'approved' : (s.client_decision === 'rejected' ? 'rejected' : 'pending');
+        const decisionChip = decision === 'approved'
+          ? '<span class="sc-chip ok"><i data-lucide="check" class="w-3 h-3"></i>Potrjen</span>'
+          : (decision === 'rejected'
+            ? '<span class="sc-chip bad"><i data-lucide="x" class="w-3 h-3"></i>Zavrnjen</span>'
+            : '<span class="sc-chip wait"><i data-lucide="clock" class="w-3 h-3"></i>V pregledu</span>');
+        const prodChip = isFilmed
+          ? '<span class="sc-chip film"><i data-lucide="clapperboard" class="w-3 h-3"></i>Posneto</span>'
+          : (days.length > 0
+            ? `<span class="sc-chip plan"><i data-lucide="calendar" class="w-3 h-3"></i>Snemanje ${formatShortDay(days[0].date)}</span>`
+            : '');
+        const meta = [escapeHtml(s.format || 'Reels / Video'), s.pillar ? '#' + escapeHtml(s.pillar) : ''].filter(Boolean).join(' · ');
+        const menu = mmMenu(
+          mmItem('check', decision === 'approved' ? 'Odstrani potrditev' : 'Označi kot potrjen', `setScriptClientDecision('${client.id}', '${s.id}', 'approved')`, 'ok') +
+          mmItem('x', decision === 'rejected' ? 'Odstrani zavrnitev' : 'Označi kot zavrnjen', `setScriptClientDecision('${client.id}', '${s.id}', 'rejected')`) +
+          '<div class="mm-sep"></div>' +
+          mmItem('clapperboard', isFilmed ? 'Odznači posnetek' : 'Označi kot posnet', `toggleScriptFilmedStatus('${client.id}', '${s.id}')`) +
+          mmItem('calendar-plus', 'Dodaj v koledar', `planScriptToCalendar('${client.id}', '${s.id}')`) +
+          mmItem('printer', 'Natisni snemalno knjigo', `printScript('${client.id}', '${s.id}')`) +
+          '<div class="mm-sep"></div>' +
+          mmItem('trash-2', 'Izbriši scenarij', `handleDeleteScriptFromPage('${client.id}', '${s.id}')`, 'danger')
+        );
+        return `
+          <article class="sc-card ${decision}" onclick="openScriptPage('${client.id}', '${s.id}')">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="sc-title" title="${escapeHtml(s.title || 'Brez naslova')}">${escapeHtml(s.title || 'Brez naslova')}</h3>
+              ${menu}
+            </div>
+            <div class="sc-meta">${meta}</div>
+            <div class="flex items-center gap-1.5 flex-wrap mt-auto">${decisionChip}${prodChip}</div>
+          </article>`;
+      };
+
       container.innerHTML = `
         <div class="space-y-4">
-
-          <!-- TOP HERO BAR -->
-          <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-4">
+          <div class="page-bar">
             <div class="flex items-center gap-3">
-              <button onclick="openClientWorkspace('${client.id}', 'calendar')" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition active:scale-95 shadow-xs">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>Nazaj na koledar</span>
+              <button onclick="openClientWorkspace('${client.id}', 'calendar')" type="button" class="ui-btn ui-btn-ghost">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Koledar</span>
               </button>
-
-              <div class="h-6 w-[1px] bg-slate-800 hidden sm:block"></div>
-
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center">
-                  <i data-lucide="film" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h2 class="text-sm sm:text-base font-black text-white leading-tight">Napisani scenariji naročnika</h2>
-                  <p class="text-[11px] text-slate-400">Pregled, status snemanja, odobritev in urejanje</p>
-                </div>
-                <span class="ml-2 px-2.5 py-0.5 rounded-full text-xs font-black bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                  ${scripts.length}
-                </span>
+              <div>
+                <h2 class="text-base font-extrabold leading-tight" style="color:#0f172a;">Scenariji <span style="color:#94a3b8;font-weight:600;">· ${scripts.length}</span></h2>
+                <p class="text-[11px]" style="color:#64748b;">${escapeHtml(client.company_name || '')}</p>
               </div>
             </div>
-
-            <!-- Quick Navigation Buttons -->
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" onclick="openIdeasPage('${client.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl transition active:scale-95 shadow-xs">
-                <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-400"></i>
-                <span>Zapisane ideje (${ideas.length})</span>
-              </button>
-              <button type="button" onclick="printAllScripts('${client.id}', '${filter}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition active:scale-95 shadow-xs" title="Natisni vse prikazane scenarije v PDF (vsak na svoji strani)">
-                <i data-lucide="printer" class="w-3.5 h-3.5 text-purple-400"></i>
-                <span>Natisni vse</span>
-              </button>
-              <button type="button" onclick="openNewScriptChoiceModal('${client.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition active:scale-95 shadow-md shadow-indigo-950/40">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Nov scenarij</span>
-              </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openNewScriptChoiceModal('${client.id}')" class="ui-btn ui-btn-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>Nov scenarij</span></button>
+              ${mmMenu(
+                mmItem('lightbulb', `Zapisane ideje (${ideas.length})`, `openIdeasPage('${client.id}')`) +
+                mmItem('printer', 'Natisni vse prikazane', `printAllScripts('${client.id}', '${filter}')`)
+              )}
             </div>
           </div>
 
-          <!-- SUMMARY STATUS BAR & FILTER PILLS -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            <button type="button" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), 'all')" class="px-3.5 py-3 rounded-2xl border transition text-left flex items-center justify-between gap-2 ${filter === 'all' ? 'bg-slate-900 border-indigo-500 ring-1 ring-indigo-500/50 shadow-md' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'}">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Vsi</span>
-              <span class="text-lg font-black text-white">${scripts.length}</span>
-            </button>
-
-            <button type="button" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), 'filmed')" class="px-3.5 py-3 rounded-2xl border transition text-left flex items-center justify-between gap-2 ${filter === 'filmed' ? 'bg-teal-950/40 border-teal-500 ring-1 ring-teal-500/50 shadow-md' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'}">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-400">
-                <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
-                <span>Posneti</span>
-              </span>
-              <span class="text-lg font-black text-teal-300">${filmedCount}</span>
-            </button>
-
-            <button type="button" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), 'approved')" class="px-3.5 py-3 rounded-2xl border transition text-left flex items-center justify-between gap-2 ${filter === 'approved' ? 'bg-emerald-950/40 border-emerald-500 ring-1 ring-emerald-500/50 shadow-md' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'}">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                <span>Potrjeni</span>
-              </span>
-              <span class="text-lg font-black text-emerald-300">${approvedCount}</span>
-            </button>
-
-            <button type="button" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), 'rejected')" class="px-3.5 py-3 rounded-2xl border transition text-left flex items-center justify-between gap-2 ${filter === 'rejected' ? 'bg-rose-950/40 border-rose-500 ring-1 ring-rose-500/50 shadow-md' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'}">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-400">
-                <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
-                <span>Zavrnjeni</span>
-              </span>
-              <span class="text-lg font-black text-rose-300">${rejectedCount}</span>
-            </button>
-
-            <button type="button" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), 'pending')" class="px-3.5 py-3 rounded-2xl border transition text-left flex items-center justify-between gap-2 ${filter === 'pending' ? 'bg-slate-900 border-amber-500 ring-1 ring-amber-500/50 shadow-md' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'}">
-              <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i>
-                <span>V pregledu</span>
-              </span>
-              <span class="text-lg font-black text-slate-300">${pendingCount}</span>
-            </button>
+          <div class="sc-tabs">
+            ${tabs.map(([key, label]) => `
+              <button type="button" class="sc-tab ${filter === key ? 'on' : ''}" onclick="renderScriptsListPage(clients.find(c => c.id === '${client.id}'), '${key}')">
+                <span>${label}</span><span class="n">${counts[key]}</span>
+              </button>`).join('')}
           </div>
 
-          <!-- COMPACT GRID OF SCRIPTS (content hidden until clicking Uredi) -->
-          <div>
-            ${filteredScripts.length === 0 ? `
-              <div class="p-10 text-center rounded-3xl bg-slate-900/50 border border-slate-800/80 space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center mx-auto">
-                  <i data-lucide="film" class="w-6 h-6"></i>
-                </div>
-                <h4 class="text-sm font-bold text-white">Ni scenarijev za izbran filter</h4>
-                <p class="text-xs text-slate-400 max-w-md mx-auto">Začnite z ustvarjanjem novega scenarija ali označite posnete scenarije na snemalnem dnevu.</p>
-                <button type="button" onclick="openNewScriptChoiceModal('${client.id}')" class="mt-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-md">
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                  <span>Napiši nov scenarij</span>
-                </button>
-              </div>
-            ` : `
-              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-                ${filteredScripts.map(s => {
-                  const assignedShootDays = shootDayMap.get(s.id) || [];
-                  const isFilmed = Boolean(s.is_filmed);
-                  return `
-                    <article class="p-4 rounded-2xl bg-slate-900/90 border ${isFilmed ? 'border-teal-500/40 ring-1 ring-teal-500/15' : (s.client_decision === 'approved' ? 'border-emerald-500/40 ring-1 ring-emerald-500/20' : (s.client_decision === 'rejected' ? 'border-rose-500/40 ring-1 ring-rose-500/20' : 'border-slate-800'))} hover:border-slate-700 transition shadow-sm flex flex-col justify-between gap-3">
-                      
-                      <!-- Compact Header: Format + Status -->
-                      <header class="space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-purple-500/20 text-purple-300 border border-purple-500/30 truncate max-w-[55%]">
-                            ${escapeHtml(s.format || 'Reels / Video')}
-                          </span>
-
-                          ${s.client_decision === 'approved' ? `
-                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 inline-flex items-center gap-1 shrink-0">
-                              <i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-400"></i>
-                              <span>Potrjen</span>
-                            </span>
-                          ` : (s.client_decision === 'rejected' ? `
-                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 inline-flex items-center gap-1 shrink-0">
-                              <i data-lucide="x-circle" class="w-3 h-3 text-rose-400"></i>
-                              <span>Zavrnjen</span>
-                            </span>
-                          ` : `
-                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700 inline-flex items-center gap-1 shrink-0">
-                              <i data-lucide="clock" class="w-3 h-3 text-amber-400"></i>
-                              <span>V pregledu</span>
-                            </span>
-                          `)}
-                        </div>
-
-                        <!-- Title -->
-                        <h3 class="text-sm font-black text-white leading-snug line-clamp-2" title="${escapeHtml(s.title || 'Brez naslova')}">
-                          ${escapeHtml(s.title || 'Brez naslova')}
-                        </h3>
-
-                        <!-- Compact Metadata Pills (Pillar + Filmed / Shoot Day Status) -->
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                          ${s.pillar ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">#${escapeHtml(s.pillar)}</span>` : ''}
-                          ${isFilmed ? `
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/35 inline-flex items-center gap-1">
-                              <i data-lucide="check-circle-2" class="w-3 h-3"></i> Posneto
-                            </span>
-                          ` : (assignedShootDays.length > 0 ? `
-                            <button type="button" onclick="openEditShootDayModal('${client.id}', '${assignedShootDays[0].id}')" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 inline-flex items-center gap-1 transition cursor-pointer" title="Odpri snemalni dan">
-                              <i data-lucide="clapperboard" class="w-3 h-3"></i> Snemanje ${formatShortDay(assignedShootDays[0].date)}
-                            </button>
-                          ` : `
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">
-                              Čaka na snemanje
-                            </span>
-                          `)}
-                        </div>
-                      </header>
-
-                      <!-- Compact Footer: Client Decision + Filmed Toggle + Operational Actions -->
-                      <footer class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                          <!-- Client Decision Toggles -->
-                          <div class="flex items-center gap-0.5 bg-slate-950 border border-slate-800 p-0.5 rounded-xl">
-                            <button type="button" onclick="setScriptClientDecision('${client.id}', '${s.id}', 'approved')" 
-                              class="px-2 py-1 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1 ${s.client_decision === 'approved' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-400 hover:text-emerald-400 hover:bg-slate-900'}" title="Označi, da je naročnik potrdil ta scenarij">
-                              <i data-lucide="check" class="w-3 h-3"></i>
-                              <span>Potrdi</span>
-                            </button>
-                            <button type="button" onclick="setScriptClientDecision('${client.id}', '${s.id}', 'rejected')" 
-                              class="px-2 py-1 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1 ${s.client_decision === 'rejected' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-400 hover:text-rose-400 hover:bg-slate-900'}" title="Označi, da je naročnik zavrnil ta scenarij">
-                              <i data-lucide="x" class="w-3 h-3"></i>
-                              <span>Zavrni</span>
-                            </button>
-                          </div>
-
-                          <!-- Quick Filmed Status Toggle -->
-                          <button type="button" onclick="toggleScriptFilmedStatus('${client.id}', '${s.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1 border cursor-pointer ${isFilmed ? 'bg-teal-600 text-white border-teal-500 shadow-xs' : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-teal-500/50 hover:text-teal-300'}" title="${isFilmed ? 'Posneto — klikni za preklic' : 'Označi kot posneto (omogoči dodajanje k objavam)'}">
-                            <i data-lucide="${isFilmed ? 'check-circle-2' : 'video'}" class="w-3 h-3"></i>
-                            <span>${isFilmed ? 'Posneto' : 'Posnemi'}</span>
-                          </button>
-                        </div>
-
-                        <!-- Operational Actions -->
-                        <div class="flex items-center gap-1">
-                          <button type="button" onclick="openScriptPage('${client.id}', '${s.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-indigo-300 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition inline-flex items-center gap-1 active:scale-95" title="Odpri in uredi vsebino scenarija">
-                            <i data-lucide="edit-3" class="w-3 h-3"></i>
-                            <span>Uredi</span>
-                          </button>
-
-                          <button type="button" onclick="planScriptToCalendar('${client.id}', '${s.id}')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1 border ${isFilmed ? 'text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border-sky-500/30 active:scale-95 cursor-pointer' : 'text-slate-500 bg-slate-800/60 border-slate-700/60 opacity-60 cursor-not-allowed'}" title="${isFilmed ? 'Planiraj ta posnet scenarij v koledar objav' : 'V koledar objav je mogoče dodati samo posnete scenarije'}">
-                            <i data-lucide="calendar-plus" class="w-3 h-3"></i>
-                            <span>Koledar</span>
-                          </button>
-
-                          <button type="button" onclick="printScript('${client.id}', '${s.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition" title="Natisni snemalno knjigo" aria-label="Natisni scenarij">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                          </button>
-
-                          <button type="button" onclick="handleDeleteScriptFromPage('${client.id}', '${s.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition" title="Izbriši scenarij" aria-label="Izbriši scenarij">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                          </button>
-                        </div>
-                      </footer>
-
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            `}
-          </div>
-
+          ${filteredScripts.length === 0 ? `
+            <div class="ui-panel text-center" style="padding:48px 20px;">
+              <div class="w-11 h-11 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background:#eef2ff;color:#4f46e5;"><i data-lucide="film" class="w-5 h-5"></i></div>
+              <h4 class="text-sm font-bold" style="color:#0f172a;">${scripts.length === 0 ? 'Še ni scenarijev' : 'Ni scenarijev v tem pogledu'}</h4>
+              <p class="text-xs mt-1 mb-4" style="color:#64748b;">${scripts.length === 0 ? 'Začnite z novim scenarijem ali pretvorite idejo.' : 'Izberite drug filter zgoraj.'}</p>
+              <button type="button" onclick="openNewScriptChoiceModal('${client.id}')" class="ui-btn ui-btn-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>Nov scenarij</span></button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
+              ${filteredScripts.map(cardHtml).join('')}
+            </div>
+          `}
         </div>
       `;
 
