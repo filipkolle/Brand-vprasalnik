@@ -7108,6 +7108,7 @@
 
         if (error) throw error;
 
+        client.answers = answersPayload;
         // Recalculate stats
         client.strategyStats = calculateStrategyStats(client.crm, client.answers);
 
@@ -9747,6 +9748,197 @@
       await saveCurrentWorkspace(false);
       showToast('Scenarij je izbrisan.');
       renderScriptsListPage(client, currentScriptsFilter);
+    }
+
+    function copyScriptToClipboard(scriptId) {
+      const el = document.getElementById(`scriptContentText-${scriptId}`);
+      const text = el ? el.innerText : '';
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Scenarij kopiran v odložišče!');
+      }).catch(() => {
+        showToast('Kopiranje ni uspelo.');
+      });
+    }
+
+    function closeStudioScriptsModal() {
+      const el = document.getElementById('studioScriptsListModal');
+      if (el) el.classList.add('hidden');
+    }
+
+    function closeStudioIdeasModal() {
+      const el = document.getElementById('studioIdeasModal');
+      if (el) el.classList.add('hidden');
+    }
+
+    // --- SHRANJEVANJE SCENARIJA ---
+    async function handleSaveScriptPage(clientId) {
+      const resolvedClientId = clientId || currentClientId;
+      const client = clients.find(c => c.id === resolvedClientId);
+      if (!client) return null;
+      currentClientId = client.id;
+
+      if (!client.crm) client.crm = {};
+      if (!Array.isArray(client.crm.scripts)) client.crm.scripts = [];
+
+      const scriptIdInput = document.getElementById('spScriptId');
+      const existingId = scriptIdInput?.value?.trim();
+
+      const title = document.getElementById('spTitle')?.value?.trim();
+      if (!title) {
+        alert("Prosimo, vnesite vsaj naslov scenarija.");
+        document.getElementById('spTitle')?.focus();
+        return null;
+      }
+
+      const isManual = window.scriptStudioMode === 'manual';
+      let concept = '';
+      let coreMessage = '';
+      let finalScript = '';
+      let structuredScenes = null;
+      let techSpecs = null;
+
+      if (isManual) {
+        concept = document.getElementById('spManualConcept')?.value?.trim() || '';
+        coreMessage = document.getElementById('spManualCoreMessage')?.value?.trim() || '';
+
+        const hookVisual = document.getElementById('spHookVisual')?.value?.trim() || '';
+        const hookSpeech = document.getElementById('spHookSpeech')?.value?.trim() || '';
+        const hookScreen = document.getElementById('spHookScreen')?.value?.trim() || '';
+
+        const coreScenes = [];
+        const sceneCards = document.querySelectorAll('.manual-core-scene-card');
+        sceneCards.forEach((card, idx) => {
+          const sLabel = card.querySelector('.scene-label-input')?.value?.trim() || ('Kader ' + (idx + 1));
+          const sVisual = card.querySelector('.scene-visual-input')?.value?.trim() || '';
+          const sSpeech = card.querySelector('.scene-speech-input')?.value?.trim() || '';
+          const sScreen = card.querySelector('.scene-screen-input')?.value?.trim() || '';
+          if (sVisual || sSpeech || sScreen) {
+            coreScenes.push({
+              label: sLabel,
+              visual: sVisual,
+              speech: sSpeech,
+              screen_text: sScreen
+            });
+          }
+        });
+
+        const ctaVisual = document.getElementById('spCtaVisual')?.value?.trim() || '';
+        const ctaSpeech = document.getElementById('spCtaSpeech')?.value?.trim() || '';
+        const ctaScreen = document.getElementById('spCtaScreen')?.value?.trim() || '';
+
+        const techLocation = document.getElementById('spTechLocation')?.value?.trim() || '';
+        const techCast = document.getElementById('spTechCast')?.value?.trim() || '';
+        const techProps = document.getElementById('spTechProps')?.value?.trim() || '';
+        const techExecution = document.getElementById('spTechExecution')?.value?.trim() || '';
+        const techReference = document.getElementById('spTechReference')?.value?.trim() || '';
+
+        structuredScenes = {
+          hook: { visual: hookVisual, speech: hookSpeech, screen_text: hookScreen },
+          core_scenes: coreScenes,
+          cta: { visual: ctaVisual, speech: ctaSpeech, screen_text: ctaScreen }
+        };
+
+        techSpecs = {
+          location: techLocation,
+          cast: techCast,
+          props: techProps,
+          execution: techExecution,
+          reference: techReference
+        };
+
+        // Zgradi strukturiran zapis za parseScriptForPrint (PDF izpis)
+        const lines = [];
+        if (concept) lines.push('KONCEPT: ' + concept);
+        if (coreMessage) lines.push('KLJUČNO SPOROČILO: ' + coreMessage);
+        lines.push('');
+        lines.push('DEL | VIZUAL | GOVOR | TEKST NA ZASLONU');
+
+        if (hookVisual || hookSpeech || hookScreen) {
+          lines.push('HOOK | ' + (hookVisual || '—') + ' | ' + (hookSpeech || '—') + ' | ' + (hookScreen || '—'));
+        }
+
+        if (coreScenes.length > 0) {
+          coreScenes.forEach(cs => {
+            lines.push('JEDRO | ' + (cs.visual || '—') + ' | ' + (cs.speech || '—') + ' | ' + (cs.screen_text || '—'));
+          });
+        }
+
+        if (ctaVisual || ctaSpeech || ctaScreen) {
+          lines.push('CTA | ' + (ctaVisual || '—') + ' | ' + (ctaSpeech || '—') + ' | ' + (ctaScreen || '—'));
+        }
+
+        lines.push('');
+        lines.push('TEHNIČNE SPECIFIKACIJE:');
+        if (techLocation) lines.push('- Lokacija: ' + techLocation);
+        if (techCast) lines.push('- Nastopajoči: ' + techCast);
+        if (techProps) lines.push('- Rekviziti: ' + techProps);
+        if (techExecution) lines.push('- Izvedba: ' + techExecution);
+        if (techReference) lines.push('- Referenca: ' + techReference);
+
+        finalScript = lines.join('\n');
+      } else {
+        concept = document.getElementById('spConcept')?.value?.trim() || '';
+        coreMessage = document.getElementById('spCoreMessage')?.value?.trim() || '';
+        finalScript = document.getElementById('spFinalScript')?.value?.trim() || '';
+      }
+
+      const existingScript = existingId ? (client.crm.scripts || []).find(s => String(s.id) === String(existingId)) : null;
+      const nowIso = new Date().toISOString();
+
+      const scriptObj = {
+        ...(existingScript || {}),
+        id: existingId || ('script_' + Date.now()),
+        linked_idea_id: document.getElementById('spLinkedIdeaId')?.value || existingScript?.linked_idea_id || null,
+        target_month: document.getElementById('spTargetMonth')?.value || existingScript?.target_month || null,
+        title: title,
+        format: document.getElementById('spFormat')?.value || 'Reels / Video (9:16)',
+        pillar: normalizePillarName(document.getElementById('spPillar')?.value || ''),
+        core_message: coreMessage,
+        concept: concept,
+        final_script: finalScript,
+        creation_mode: isManual ? 'manual' : 'prompt',
+        structured_scenes: structuredScenes,
+        tech_specs: techSpecs,
+        location: techSpecs?.location || existingScript?.location || '',
+        cast: techSpecs?.cast || existingScript?.cast || '',
+        props: techSpecs?.props || existingScript?.props || '',
+        execution: techSpecs?.execution || existingScript?.execution || '',
+        reference: techSpecs?.reference || existingScript?.reference || '',
+        client_decision: existingScript?.client_decision || null,
+        is_filmed: Boolean(existingScript?.is_filmed),
+        filmed_at: existingScript?.filmed_at || null,
+        is_published: Boolean(existingScript?.is_published),
+        published_auto: Boolean(existingScript?.published_auto),
+        published_date: existingScript?.published_date || null,
+        published_time: existingScript?.published_time || null,
+        published_at: existingScript?.published_at || null,
+        hook_verbal: '',
+        body_visual: finalScript || concept,
+        created_at: existingScript?.created_at || nowIso,
+        updated_at: nowIso
+      };
+
+      if (existingId) {
+        const idx = client.crm.scripts.findIndex(s => String(s.id) === String(existingId));
+        if (idx >= 0) client.crm.scripts[idx] = scriptObj;
+        else client.crm.scripts.unshift(scriptObj);
+      } else {
+        client.crm.scripts.unshift(scriptObj);
+      }
+
+      if (scriptObj.linked_idea_id && Array.isArray(client.crm.ideas)) {
+        const linkedIdea = client.crm.ideas.find(i => i.id === scriptObj.linked_idea_id);
+        if (linkedIdea) {
+          linkedIdea.status = 'used';
+          linkedIdea.used_at = nowIso;
+        }
+      }
+
+      await saveCurrentWorkspace(false);
+      showToast(existingId ? 'Spremembe scenarija so shranjene!' : 'Scenarij je uspešno shranjen pod napisane scenarije!');
+      openScriptsListPage(client.id, currentScriptsFilter);
+      return scriptObj;
     }
 
     // --- VNOS POSNETEGA SCENARIJA V KOLEDAR ---
