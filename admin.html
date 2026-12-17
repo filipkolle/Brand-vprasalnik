@@ -604,11 +604,13 @@
 
     /* ---------- Modalna okna in zakritja ---------- */
     .fixed.inset-0.bg-slate-950\/80,
+    .fixed.inset-0.bg-slate-950\/85,
     .fixed.inset-0.bg-slate-900\/80,
     .fixed.inset-0.bg-black\/70,
     .fixed.inset-0.bg-black\/80 {
-      background-color: rgba(15, 23, 42, 0.45) !important;
-      backdrop-filter: blur(4px) !important;
+      background-color: rgba(15, 23, 42, 0.48) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
     }
     body > div.fixed.inset-0 > div,
     #exportMdModal > div,
@@ -966,7 +968,7 @@
 <body class="min-h-full bg-slate-50 font-sans text-slate-800 antialiased flex flex-col selection:bg-indigo-600 selection:text-white">
 
   <!-- TOP HEADER / CRM NAVIGATION -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
     <div class="crm-header-inner max-w-[1780px] 2xl:max-w-[1880px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4">
       
       <!-- Brand & Title -->
@@ -4293,7 +4295,7 @@
           <div class="bg-slate-900/90 border border-slate-800/90 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
             <div>
               <div class="flex items-center gap-2 mb-1">
-                <span class="w-2.5 h-2.5 rounded-full ${client.stats.percent === 100 ? 'bg-emerald-400 animate-pulse' : (client.stats.answeredCount > 0 ? 'bg-indigo-400' : 'bg-slate-500')}"></span>
+                <span class="w-2.5 h-2.5 rounded-full ${client.stats.percent === 100 ? 'bg-emerald-400' : (client.stats.answeredCount > 0 ? 'bg-indigo-400' : 'bg-slate-500')}"></span>
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
                   <i data-lucide="file-question" class="w-4 h-4 text-indigo-400"></i> Odgovori naročnika: <span class="text-indigo-300 font-extrabold">${escapeHtml(client.company_name || 'Neimenovano podjetje')}</span>
                 </h3>
@@ -6650,7 +6652,7 @@
                     </div>
                     <span>Arhiv vsebine</span>
                   </div>
-                  ${assetsLink ? `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Povezava je nastavljena"></span>` : ''}
+                  ${assetsLink ? `<span class="w-2 h-2 rounded-full bg-emerald-400" title="Povezava je nastavljena"></span>` : ''}
                 </div>
 
                 <p class="text-[11px] text-slate-400 leading-relaxed">
@@ -9122,7 +9124,7 @@
           <div id="pageIdeaCard" class="${ideasFormVisible ? '' : 'hidden'} bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-xl space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
               <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                 <h3 id="pageIdeaCardTitle" class="text-sm sm:text-base font-black text-white">Zapišite novo idejo</h3>
               </div>
               <button type="button" onclick="togglePageIdeaForm(false)" class="text-slate-400 hover:text-white p-1 rounded-lg">
