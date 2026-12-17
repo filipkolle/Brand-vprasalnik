@@ -2290,25 +2290,41 @@
           </div>
         </div>
 
-        <!-- Multi-Select Written Scripts Checklist + Filmed Toggle -->
+        <!-- Assigned Scripts for This Shooting Day + Collapsible Add Picker -->
         <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800/90 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="font-bold uppercase tracking-wider text-slate-300 text-[11px] flex items-center gap-1.5">
-                <i data-lucide="film" class="w-3.5 h-3.5 text-indigo-400"></i> Povezani napisani scenariji
+                <i data-lucide="film" class="w-3.5 h-3.5 text-indigo-400"></i> Scenariji za ta snemalni dan
               </span>
-              <p id="shootDayScriptsSummary" class="text-[10px] text-slate-500 mt-0.5">Izberite poljubno število scenarijev za snemanje in jih po snemanju označite kot posnete.</p>
+              <p id="shootDayScriptsSummary" class="text-[10px] text-slate-500 mt-0.5">Prikazani so samo scenariji, dodeljeni temu snemalnemu dnevu.</p>
             </div>
-            <button id="shootDayMarkAllFilmedBtn" type="button" onclick="markAllSelectedShootDayScriptsFilmed()" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition inline-flex items-center gap-1 active:scale-95 hidden cursor-pointer">
-              <i data-lucide="check-check" class="w-3 h-3"></i>
-              <span>Označi izbrane kot posnete</span>
-            </button>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="shootDayMarkAllFilmedBtn" type="button" onclick="markAllSelectedShootDayScriptsFilmed()" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition inline-flex items-center gap-1 active:scale-95 hidden cursor-pointer">
+                <i data-lucide="check-check" class="w-3 h-3"></i>
+                <span>Označi vse kot posnete</span>
+              </button>
+              <button id="shootDayTogglePickerBtn" type="button" onclick="toggleShootDayScriptPicker()" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-indigo-300 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition inline-flex items-center gap-1 active:scale-95 cursor-pointer">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>Dodaj scenarije</span>
+              </button>
+            </div>
           </div>
 
-          <input id="shootDayScriptSearchInput" type="search" oninput="renderShootDayScriptsChecklist()" placeholder="Išči napisane scenarije..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/40">
-
+          <!-- ONLY scripts assigned to this shooting day -->
           <div id="shootDayScriptsChecklist" class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
             <!-- Dynamically populated -->
+          </div>
+
+          <!-- Collapsible picker to add available unfilmed scripts -->
+          <div id="shootDayPickerWrapper" class="hidden pt-2.5 border-t border-slate-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Dodaj neposnete scenarije na ta snemalni dan</span>
+            </div>
+            <input id="shootDayScriptSearchInput" type="search" oninput="renderShootDayScriptsChecklist()" placeholder="Išči napisane scenarije za dodajanje..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/40">
+            <div id="shootDayAvailableScriptsList" class="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+              <!-- Dynamically populated -->
+            </div>
           </div>
         </div>
 
@@ -11915,6 +11931,7 @@
       if (searchInput) searchInput.value = '';
 
       window.shootDayModalSelectedScriptIds = new Set();
+      window.shootDayPickerOpen = true;
       initShootDayFilmedMap(client);
       populateShootDayLocationsDatalist(client);
       renderShootDayScriptsChecklist();
@@ -11949,6 +11966,8 @@
 
       const validScriptIds = new Set((client.crm?.scripts || []).map(s => s.id));
       window.shootDayModalSelectedScriptIds = new Set((shootDay.script_ids || []).filter(id => validScriptIds.has(id)));
+      // Pri odpiranju obstoječega snemalnega dne prikaži SAMO dodeljene scenarije (izbirnik za dodajanje je zaprt)
+      window.shootDayPickerOpen = false;
       initShootDayFilmedMap(client);
       populateShootDayLocationsDatalist(client);
       renderShootDayScriptsChecklist();
@@ -11961,6 +11980,7 @@
       document.getElementById('shootDayModalClientId').value = newClientId;
       const client = clients.find(c => c.id === newClientId);
       window.shootDayModalSelectedScriptIds = new Set();
+      window.shootDayPickerOpen = true;
       initShootDayFilmedMap(client);
       populateShootDayLocationsDatalist(client);
       renderShootDayScriptsChecklist();
@@ -11968,6 +11988,14 @@
 
     function closeShootDayModal() {
       document.getElementById('shootDayModal')?.classList.add('hidden');
+    }
+
+    function toggleShootDayScriptPicker(forceState = null) {
+      window.shootDayPickerOpen = (forceState !== null) ? Boolean(forceState) : !window.shootDayPickerOpen;
+      renderShootDayScriptsChecklist();
+      if (window.shootDayPickerOpen) {
+        setTimeout(() => document.getElementById('shootDayScriptSearchInput')?.focus(), 30);
+      }
     }
 
     function toggleShootDayScriptSelection(scriptId, isChecked) {
@@ -11994,6 +12022,9 @@
 
     function renderShootDayScriptsChecklist() {
       const container = document.getElementById('shootDayScriptsChecklist');
+      const availableContainer = document.getElementById('shootDayAvailableScriptsList');
+      const pickerWrap = document.getElementById('shootDayPickerWrapper');
+      const togglePickerBtn = document.getElementById('shootDayTogglePickerBtn');
       const summaryEl = document.getElementById('shootDayScriptsSummary');
       const markAllBtn = document.getElementById('shootDayMarkAllFilmedBtn');
       if (!container) return;
@@ -12011,9 +12042,9 @@
 
       if (summaryEl) {
         if (selectedList.length > 0) {
-          summaryEl.innerHTML = `Izbranih: <strong class="text-indigo-400">${selectedList.length}</strong> ${selectedList.length === 1 ? 'scenarij' : selectedList.length === 2 ? 'scenarija' : 'scenarijev'} · Posnetih: <strong class="${selectedFilmedCount === selectedList.length ? 'text-emerald-400' : 'text-amber-400'}">${selectedFilmedCount} / ${selectedList.length}</strong>`;
+          summaryEl.innerHTML = `Dodeljenih: <strong class="text-indigo-400">${selectedList.length}</strong> ${selectedList.length === 1 ? 'scenarij' : selectedList.length === 2 ? 'scenarija' : 'scenarijev'} · Posnetih: <strong class="${selectedFilmedCount === selectedList.length ? 'text-emerald-400' : 'text-amber-400'}">${selectedFilmedCount} / ${selectedList.length}</strong>`;
         } else {
-          summaryEl.textContent = 'Izberite poljubno število napisanih scenarijev za snemanje in jih po snemanju označite kot posnete.';
+          summaryEl.textContent = 'Ta snemalni dan še nima dodeljenih scenarijev. Kliknite »Dodaj scenarije« za izbor.';
         }
       }
 
@@ -12022,79 +12053,100 @@
         else markAllBtn.classList.add('hidden');
       }
 
-      if (scripts.length === 0) {
+      const isPickerOpen = Boolean(window.shootDayPickerOpen);
+      if (pickerWrap) {
+        pickerWrap.classList.toggle('hidden', !isPickerOpen);
+      }
+      if (togglePickerBtn) {
+        togglePickerBtn.innerHTML = isPickerOpen
+          ? `<i data-lucide="chevron-up" class="w-3 h-3"></i><span>Zapri izbor</span>`
+          : `<i data-lucide="plus" class="w-3 h-3"></i><span>Dodaj scenarije</span>`;
+        lucide.createIcons({ root: togglePickerBtn });
+      }
+
+      // 1. Prikaz SAMO scenarijev, ki so dodeljeni TEMU snemalnemu dnevu
+      if (selectedList.length === 0) {
         container.innerHTML = `
-          <div class="p-4 text-center rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5">
-            <p class="text-xs font-semibold text-slate-400">Ta naročnik še nima napisanih scenarijev.</p>
-            <p class="text-[11px] text-slate-500">Najprej napišite scenarije, nato jih lahko povežete s snemalnim dnevom.</p>
+          <div class="p-3.5 text-center rounded-xl bg-slate-900/50 border border-dashed border-slate-800 space-y-1">
+            <p class="text-xs font-semibold text-slate-400">Noben scenarij še ni dodeljen temu snemalnemu dnevu.</p>
+            ${!isPickerOpen ? `<button type="button" onclick="toggleShootDayScriptPicker(true)" class="text-[11px] font-bold text-indigo-400 hover:underline cursor-pointer">+ Izberi scenarije za snemanje</button>` : ''}
           </div>
         `;
-        return;
-      }
-
-      const shootDayMap = getScriptShootDayMap(client);
-      const formatShortDate = (ymd) => {
-        if (!ymd) return '';
-        const parts = ymd.split('-');
-        return parts.length === 3 ? `${parseInt(parts[2], 10)}. ${parseInt(parts[1], 10)}.` : ymd;
-      };
-
-      let filtered = scripts.filter(s => {
-        if (!query) return true;
-        return (s.title || '').toLowerCase().includes(query) ||
-          (s.format || '').toLowerCase().includes(query) ||
-          (s.pillar || '').toLowerCase().includes(query);
-      });
-
-      // Sort: selected for this shoot day first, then unfilmed written scripts, then already-filmed scripts
-      filtered.sort((a, b) => {
-        const aSel = selectedIds.has(a.id) ? 0 : 1;
-        const bSel = selectedIds.has(b.id) ? 0 : 1;
-        if (aSel !== bSel) return aSel - bSel;
-        const aFilmed = window.shootDayModalFilmedMap.get(a.id) ? 1 : 0;
-        const bFilmed = window.shootDayModalFilmedMap.get(b.id) ? 1 : 0;
-        return aFilmed - bFilmed;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-500 py-4">Noben scenarij ne ustreza iskanju.</p>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(s => {
-        const isChecked = selectedIds.has(s.id);
-        const isFilmed = Boolean(window.shootDayModalFilmedMap.get(s.id));
-        const otherShootDays = (shootDayMap.get(s.id) || []).filter(sd => sd.id !== currentShootDayId);
-
-        return `
-          <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition ${
-            isChecked
-              ? 'bg-indigo-500/10 border-indigo-500/40'
-              : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
-          }">
-            <label class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleShootDayScriptSelection('${s.id}', this.checked)" class="mt-0.5 w-4 h-4 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0">
+      } else {
+        container.innerHTML = selectedList.map(s => {
+          const isFilmed = Boolean(window.shootDayModalFilmedMap.get(s.id));
+          return `
+            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border bg-indigo-500/10 border-indigo-500/40 transition">
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-white truncate">${escapeHtml(s.title || 'Brez naslova')}</div>
                 <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/25">${escapeHtml(s.format || 'Video')}</span>
                   ${s.pillar ? `<span class="text-[10px] text-slate-400 truncate">#${escapeHtml(s.pillar)}</span>` : ''}
-                  ${otherShootDays.length > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">Na snemanju ${formatShortDate(otherShootDays[0].date)}</span>` : ''}
                 </div>
               </div>
-            </label>
 
-            <button type="button" onclick="toggleShootDayScriptFilmed('${s.id}')" title="${isFilmed ? 'Posneto — klikni za preklic' : 'Označi scenarij kot posnet (omogoči dodajanje v objave)'}" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition inline-flex items-center gap-1 shrink-0 cursor-pointer border ${
-              isFilmed
-                ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
-                : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-emerald-500/50 hover:text-emerald-300'
-            }">
-              <i data-lucide="${isFilmed ? 'check-circle-2' : 'video'}" class="w-3 h-3"></i>
-              <span>${isFilmed ? 'Posneto' : 'Posnemi'}</span>
-            </button>
-          </div>
-        `;
-      }).join('');
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="toggleShootDayScriptFilmed('${s.id}')" title="${isFilmed ? 'Posneto — klikni za preklic' : 'Označi scenarij kot posnet (omogoči dodajanje v objave)'}" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition inline-flex items-center gap-1 cursor-pointer border ${
+                  isFilmed
+                    ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
+                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-emerald-500/50 hover:text-emerald-300'
+                }">
+                  <i data-lucide="${isFilmed ? 'check-circle-2' : 'video'}" class="w-3 h-3"></i>
+                  <span>${isFilmed ? 'Posneto' : 'Posnemi'}</span>
+                </button>
+                <button type="button" onclick="toggleShootDayScriptSelection('${s.id}', false)" title="Odstrani scenarij s tega snemalnega dne" aria-label="Odstrani scenarij" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Če je odprt izbirnik za dodajanje, prikaži razpoložljive neposnete scenarije
+      if (isPickerOpen && availableContainer) {
+        const pubIds = getPublishedScriptIds(client);
+        const shootDayMap = getScriptShootDayMap(client);
+        const formatShortDate = (ymd) => {
+          if (!ymd) return '';
+          const parts = ymd.split('-');
+          return parts.length === 3 ? `${parseInt(parts[2], 10)}. ${parseInt(parts[1], 10)}.` : ymd;
+        };
+
+        const availableUnfilmed = scripts.filter(s => {
+          if (selectedIds.has(s.id)) return false;
+          if (getScriptStage(s, pubIds) !== 'unfilmed') return false;
+          if (!query) return true;
+          return (s.title || '').toLowerCase().includes(query) ||
+            (s.format || '').toLowerCase().includes(query) ||
+            (s.pillar || '').toLowerCase().includes(query);
+        });
+
+        if (availableUnfilmed.length === 0) {
+          availableContainer.innerHTML = `<p class="text-center text-xs text-slate-500 py-3">${scripts.length === 0 ? 'Ta naročnik še nima napisanih scenarijev.' : (query ? 'Noben neposnet scenarij ne ustreza iskanju.' : 'Vsi neposneti scenariji so že dodeljeni.')}</p>`;
+        } else {
+          availableContainer.innerHTML = availableUnfilmed.map(s => {
+            const otherShootDays = (shootDayMap.get(s.id) || []).filter(sd => sd.id !== currentShootDayId);
+            return `
+              <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl border bg-slate-900/70 border-slate-800 hover:border-slate-700 transition">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(s.title || 'Brez naslova')}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/25">${escapeHtml(s.format || 'Video')}</span>
+                    ${s.pillar ? `<span class="text-[10px] text-slate-400 truncate">#${escapeHtml(s.pillar)}</span>` : ''}
+                    ${otherShootDays.length > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">Na snemanju ${formatShortDate(otherShootDays[0].date)}</span>` : ''}
+                  </div>
+                </div>
+                <button type="button" onclick="toggleShootDayScriptSelection('${s.id}', true)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-indigo-300 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition inline-flex items-center gap-1 shrink-0 cursor-pointer">
+                  <i data-lucide="plus" class="w-3 h-3"></i>
+                  <span>Dodaj</span>
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+        lucide.createIcons({ root: availableContainer });
+      }
 
       lucide.createIcons({ root: container });
     }
