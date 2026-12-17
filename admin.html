@@ -294,6 +294,9 @@
     button.bg-primary-700,
     button.bg-emerald-600,
     button.bg-emerald-700,
+    button.bg-blue-700,
+    button.bg-blue-800,
+    button.bg-blue-900,
     button.bg-sky-600,
     button.bg-sky-700,
     button.bg-brand-600,
@@ -310,6 +313,9 @@
     .bg-primary-700,
     .bg-emerald-600,
     .bg-emerald-700,
+    .bg-blue-700,
+    .bg-blue-800,
+    .bg-blue-900,
     .bg-sky-600,
     .bg-sky-700,
     .bg-brand-600,
@@ -324,6 +330,9 @@
     [class*="bg-indigo-600"] > *,
     [class*="bg-primary-600"] > *,
     [class*="bg-emerald-600"] > *,
+    [class*="bg-blue-700"] > *,
+    [class*="bg-blue-800"] > *,
+    [class*="bg-blue-900"] > *,
     [class*="bg-sky-600"] > *,
     [class*="bg-amber-600"] > *,
     [class*="bg-purple-600"] > *,
@@ -334,6 +343,9 @@
     .bg-indigo-600 .text-white,
     .bg-primary-600 .text-white,
     .bg-emerald-600 .text-white,
+    .bg-blue-700 .text-white,
+    .bg-blue-800 .text-white,
+    .bg-blue-900 .text-white,
     .bg-sky-600 .text-white,
     .bg-amber-600 .text-white,
     .bg-purple-600 .text-white,
@@ -942,8 +954,8 @@
     .sc-card { position:relative; display:flex; flex-direction:column; gap:12px; min-height:120px; background:#fff; border:1px solid #e2e8f0; border-left:4px solid #cbd5e1; border-radius:14px; padding:14px 14px 14px 16px; cursor:pointer; transition:box-shadow .15s,border-color .15s,background-color .15s; }
     .sc-card:hover { box-shadow:0 8px 22px -10px rgba(15,23,42,.22); }
     /* Enotne barve formatov na karticah scenarijev — 100% usklajeno s koledarjem */
-    .sc-card.fmt-video { background:#ecfdf5; border-color:#a7f3d0; border-left-color:#10b981; }
-    .sc-card.fmt-video:hover { background:#e6fbf2; border-color:#6ee7b7; border-left-color:#059669; }
+    .sc-card.fmt-video { background:#dbeafe; border-color:#60a5fa; border-left-color:#1e3a8a; }
+    .sc-card.fmt-video:hover { background:#bfdbfe; border-color:#3b82f6; border-left-color:#172554; }
     .sc-card.fmt-carousel { background:#f0f9ff; border-color:#bae6fd; border-left-color:#0ea5e9; }
     .sc-card.fmt-carousel:hover { background:#e6f5fe; border-color:#7dd3fc; border-left-color:#0284c7; }
     .sc-card.fmt-image { background:#fffbeb; border-color:#fde68a; border-left-color:#f59e0b; }
@@ -5915,13 +5927,13 @@
         return {
           name: 'video',
           label: 'Video / Reels',
-          cardClass: 'bg-emerald-50 border-emerald-200 text-emerald-950 hover:bg-emerald-100/80 hover:border-emerald-300 shadow-xs',
-          badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-          activePillClass: 'bg-emerald-600 text-white border-emerald-600 shadow-md',
-          idlePillClass: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 hover:border-emerald-300',
-          timeClass: 'text-emerald-700 font-bold',
-          dotClass: 'bg-emerald-500',
-          iconColor: 'text-emerald-600',
+          cardClass: 'bg-blue-100 border-blue-400 text-blue-950 hover:bg-blue-200/80 hover:border-blue-500 shadow-xs',
+          badgeClass: 'bg-blue-800 text-white border-blue-900',
+          activePillClass: 'bg-blue-800 text-white border-blue-900 shadow-md',
+          idlePillClass: 'bg-blue-100 text-blue-950 border-blue-300 hover:bg-blue-200 hover:border-blue-400',
+          timeClass: 'text-blue-900 font-bold',
+          dotClass: 'bg-blue-800',
+          iconColor: 'text-blue-900',
           icon: 'film'
         };
       }
@@ -6110,11 +6122,11 @@
           key: 'video',
           name: 'Video / Reels',
           icon: 'film',
-          bgClass: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-          dotClass: 'bg-emerald-500',
-          iconColor: 'text-emerald-600',
-          badgeMet: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-          badgeUnmet: 'bg-white text-emerald-700 border-emerald-200 shadow-xs'
+          bgClass: 'bg-blue-100 border-blue-400 text-blue-950',
+          dotClass: 'bg-blue-800',
+          iconColor: 'text-blue-900',
+          badgeMet: 'bg-blue-800 text-white border-blue-900',
+          badgeUnmet: 'bg-white text-blue-900 border-blue-300 shadow-xs'
         },
         {
           key: 'carousel',
@@ -7804,8 +7816,8 @@
         name: 'Kratki vertikalni video',
         sub: 'Reels / TikTok / FB Reels / Shorts (9:16)',
         icon: 'film',
-        iconColor: 'text-emerald-600',
-        badgeBg: 'bg-emerald-100 border border-emerald-200 text-emerald-800',
+        iconColor: 'text-white',
+        badgeBg: 'bg-blue-800 border border-blue-900 text-white',
         defaultPlatforms: ['Instagram', 'TikTok', 'Facebook'],
         allowedPlatforms: ['Instagram', 'TikTok', 'Facebook', 'YouTube', 'LinkedIn', 'Pinterest'],
         calendarFormat: 'Reels / Video'
