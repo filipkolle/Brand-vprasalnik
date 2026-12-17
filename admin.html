@@ -294,6 +294,8 @@
     button.bg-primary-700,
     button.bg-emerald-600,
     button.bg-emerald-700,
+    button.bg-sky-600,
+    button.bg-sky-700,
     button.bg-brand-600,
     button.bg-brand-700,
     button.bg-rose-600,
@@ -308,6 +310,8 @@
     .bg-primary-700,
     .bg-emerald-600,
     .bg-emerald-700,
+    .bg-sky-600,
+    .bg-sky-700,
     .bg-brand-600,
     .bg-brand-700,
     .bg-rose-600,
@@ -320,6 +324,9 @@
     [class*="bg-indigo-600"] > *,
     [class*="bg-primary-600"] > *,
     [class*="bg-emerald-600"] > *,
+    [class*="bg-sky-600"] > *,
+    [class*="bg-amber-600"] > *,
+    [class*="bg-purple-600"] > *,
     [class*="bg-brand-600"] > *,
     [class*="bg-rose-600"] > * {
       color: #ffffff !important;
@@ -327,6 +334,9 @@
     .bg-indigo-600 .text-white,
     .bg-primary-600 .text-white,
     .bg-emerald-600 .text-white,
+    .bg-sky-600 .text-white,
+    .bg-amber-600 .text-white,
+    .bg-purple-600 .text-white,
     .bg-brand-600 .text-white,
     .bg-rose-600 .text-white {
       color: #ffffff !important;
@@ -929,25 +939,31 @@
     .sc-tab .n { font-size:11px; font-weight:700; color:#94a3b8; }
     .sc-tab.on { background:#fff; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,.1); }
     .sc-tab.on .n { color:#4f46e5; }
-    .sc-card { position:relative; display:flex; flex-direction:column; gap:12px; min-height:120px; background:#fff; border:1px solid #e2e8f0; border-left:4px solid #cbd5e1; border-radius:14px; padding:14px 14px 14px 16px; cursor:pointer; transition:box-shadow .15s,border-color .15s; }
-    .sc-card:hover { border-color:#c7d2fe; border-left-color:inherit; box-shadow:0 8px 22px -10px rgba(79,70,229,.3); }
-    .sc-card.approved { border-left-color:#10b981; }
-    .sc-card.rejected { border-left-color:#f43f5e; }
-    .sc-card.pending { border-left-color:#f59e0b; }
+    .sc-card { position:relative; display:flex; flex-direction:column; gap:12px; min-height:120px; background:#fff; border:1px solid #e2e8f0; border-left:4px solid #cbd5e1; border-radius:14px; padding:14px 14px 14px 16px; cursor:pointer; transition:box-shadow .15s,border-color .15s,background-color .15s; }
+    .sc-card:hover { box-shadow:0 8px 22px -10px rgba(15,23,42,.22); }
+    /* Enotne barve formatov na karticah scenarijev — 100% usklajeno s koledarjem */
+    .sc-card.fmt-video { background:#ecfdf5; border-color:#a7f3d0; border-left-color:#10b981; }
+    .sc-card.fmt-video:hover { background:#e6fbf2; border-color:#6ee7b7; border-left-color:#059669; }
+    .sc-card.fmt-carousel { background:#f0f9ff; border-color:#bae6fd; border-left-color:#0ea5e9; }
+    .sc-card.fmt-carousel:hover { background:#e6f5fe; border-color:#7dd3fc; border-left-color:#0284c7; }
+    .sc-card.fmt-image { background:#fffbeb; border-color:#fde68a; border-left-color:#f59e0b; }
+    .sc-card.fmt-image:hover { background:#fef6d8; border-color:#fcd34d; border-left-color:#d97706; }
+    .sc-card.fmt-story { background:#fff1f2; border-color:#fecdd3; border-left-color:#f43f5e; }
+    .sc-card.fmt-story:hover { background:#ffe7ea; border-color:#fda4af; border-left-color:#e11d48; }
+    .sc-card.fmt-text { background:#faf5ff; border-color:#e9d5ff; border-left-color:#a855f7; }
+    .sc-card.fmt-text:hover { background:#f5ebff; border-color:#d8b4fe; border-left-color:#9333ea; }
+    .sc-card.fmt-default { background:#eef2ff; border-color:#c7d2fe; border-left-color:#6366f1; }
+    .sc-card.fmt-default:hover { background:#e5ebff; border-color:#a5b4fc; border-left-color:#4f46e5; }
     .sc-title { font-size:14px; font-weight:700; line-height:1.35; color:#0f172a; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    .sc-meta { font-size:11px; font-weight:600; color:#64748b; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
-    .sc-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid transparent; background:#f1f5f9; color:#64748b; }
+    .sc-meta { font-size:11px; font-weight:600; color:#64748b; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; }
+    .sc-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid transparent; background:#ffffff; color:#475569; border-color:#e2e8f0; }
     .sc-chip.ok { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
     .sc-chip.bad { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
     .sc-chip.wait { background:#fffbeb; color:#b45309; border-color:#fde68a; }
     .sc-chip.film { background:#f0fdfa; color:#0f766e; border-color:#99f6e4; }
     .sc-chip.plan { background:#eef2ff; color:#4338ca; border-color:#c7d2fe; }
-    .sc-card.st-unfilmed { border-left-color:#cbd5e1; }
-    .sc-card.st-filmed { border-left-color:#14b8a6; background:#f0fdfa; border-color:#99f6e4; }
-    .sc-card.st-published { border-left-color:#6366f1; background:#eef2ff; border-color:#c7d2fe; }
-    .sc-card.st-filmed:hover { border-color:#5eead4; }
     .sc-stage { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:700; }
-    .sc-stage.st-unfilmed { background:#f1f5f9; color:#64748b; }
+    .sc-stage.st-unfilmed { background:#ffffff; color:#475569; border:1px solid #cbd5e1; }
     .sc-stage.st-filmed { background:#14b8a6; color:#fff; }
     .sc-stage.st-published { background:#4f46e5; color:#fff; }
     .sc-sec { display:flex; align-items:center; gap:10px; margin:18px 0 10px; font-size:13px; font-weight:800; color:#0f172a; }
@@ -3116,6 +3132,14 @@
       else if (activeTopTab === 'calendar') renderGlobalCalendar();
       else if (activeTopTab === 'production') renderGlobalProduction();
       else if (activeTopTab === 'workspace' && currentClientId) renderWorkspace();
+      else if (activeTopTab === 'scripts' && currentClientId) {
+        const client = clients.find(c => c.id === currentClientId);
+        if (client) renderScriptsListPage(client, currentScriptsFilter);
+      }
+      else if (activeTopTab === 'ideas' && currentClientId) {
+        const client = clients.find(c => c.id === currentClientId);
+        if (client) renderIdeasPage(client);
+      }
       else if (activeTopTab === 'scriptwriter' && currentClientId) {
         const client = clients.find(c => c.id === currentClientId);
         if (client) renderScriptwriterStudio(client);
@@ -3499,7 +3523,7 @@
         const clientScripts = c.crm?.scripts || [];
         const shootDays = getClientShootDays(c);
         shootDays.forEach(sd => {
-          const linkedScripts = (sd.script_ids || []).map(sid => clientScripts.find(s => s.id === sid)).filter(Boolean);
+          const linkedScripts = (sd.script_ids || []).map(sid => clientScripts.find(s => String(s.id) === String(sid))).filter(Boolean);
           const filmedCount = linkedScripts.filter(s => s.is_filmed).length;
           allShootDays.push({
             ...sd,
@@ -3575,19 +3599,25 @@
                   </span>
                 </div>
               </div>
-            ` : `
-              <div onclick="openEditPostModal('${item.clientId}', '${item.id}')" class="py-3 px-2 hover:bg-slate-950/60 rounded-xl transition flex flex-wrap items-center justify-between gap-3 cursor-pointer">
+            ` : (() => {
+              const itemTheme = getPostFormatTheme(item.format);
+              return `
+              <div onclick="openEditPostModal('${item.clientId}', '${item.id}')" class="py-3 px-2.5 hover:bg-slate-950/60 rounded-xl transition flex flex-wrap items-center justify-between gap-3 cursor-pointer">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
-                    <i data-lucide="${getPlatformIcon(item.platform)}" class="w-4 h-4"></i>
+                  <div class="w-9 h-9 rounded-xl border ${itemTheme.badgeClass} flex items-center justify-center shrink-0">
+                    <i data-lucide="${itemTheme.icon}" class="w-4 h-4 ${itemTheme.iconColor}"></i>
                   </div>
                   <div class="min-w-0">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                       <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-indigo-300 border border-slate-700">${escapeHtml(item.clientName)}</span>
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${itemTheme.badgeClass}">
+                        <i data-lucide="${itemTheme.icon}" class="w-3 h-3 ${itemTheme.iconColor}"></i>
+                        <span>${escapeHtml(item.format || itemTheme.label)}</span>
+                      </span>
                       <span class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</span>
                     </div>
                     <p class="text-[11px] text-slate-400 truncate mt-0.5">
-                      ${item.format || 'Objava'} • ${item.pillar || 'Brez stebra'}
+                      ${escapeHtml(item.platform || 'Instagram')} • ${escapeHtml(item.pillar || 'Brez stebra')}
                     </p>
                   </div>
                 </div>
@@ -3599,7 +3629,8 @@
                   </span>
                 </div>
               </div>
-            `).join('')}
+              `;
+            })()).join('')}
           </div>
         `;
         lucide.createIcons({ root: container });
@@ -3730,21 +3761,27 @@
                 <div class="py-6 text-center text-slate-600 text-xs italic">
                   Ni vsebin v tej fazi
                 </div>
-              ` : stagePosts.map(p => `
-                <div onclick="openEditPostModal('${p.clientId}', '${p.id}')" class="cursor-pointer group p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-900 transition shadow-xs">
+              ` : stagePosts.map(p => {
+                const pTheme = getPostFormatTheme(p.format);
+                return `
+                <div onclick="openEditPostModal('${p.clientId}', '${p.id}')" class="cursor-pointer group p-3 rounded-2xl border ${pTheme.cardClass} transition shadow-xs">
                   <div class="flex items-center justify-between text-[10px] font-bold mb-1">
-                    <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 truncate max-w-[130px] shadow-xs">${escapeHtml(p.clientName)}</span>
-                    <span class="text-slate-400 font-mono">${p.platform || 'IG'}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-white text-indigo-700 border border-indigo-200 truncate max-w-[130px] shadow-xs">${escapeHtml(p.clientName)}</span>
+                    <span class="text-slate-500 font-mono">${p.platform || 'IG'}</span>
                   </div>
-                  <h4 class="text-xs font-bold text-white group-hover:text-indigo-300 transition line-clamp-2 mt-1">
+                  <h4 class="text-xs font-bold text-slate-900 group-hover:text-indigo-700 transition line-clamp-2 mt-1">
                     ${escapeHtml(p.title)}
                   </h4>
-                  <div class="flex items-center justify-between text-[10px] text-slate-400 mt-2.5 pt-2 border-t border-slate-900">
-                    <span>${p.format || 'Objava'}</span>
-                    <span class="text-slate-500 font-mono">${p.date ? formatDate(p.date) : 'Ni datuma'}</span>
+                  <div class="flex items-center justify-between gap-1.5 text-[10px] text-slate-500 mt-2.5 pt-2 border-t border-slate-200/70">
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-bold border ${pTheme.badgeClass} truncate">
+                      <i data-lucide="${pTheme.icon}" class="w-3 h-3 ${pTheme.iconColor} shrink-0"></i>
+                      <span class="truncate">${escapeHtml(p.format || pTheme.label)}</span>
+                    </span>
+                    <span class="text-slate-500 font-mono shrink-0">${p.date ? formatDate(p.date) : 'Ni datuma'}</span>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </div>
         `;
@@ -5880,18 +5917,22 @@
           label: 'Video / Reels',
           cardClass: 'bg-emerald-50 border-emerald-200 text-emerald-950 hover:bg-emerald-100/80 hover:border-emerald-300 shadow-xs',
           badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          activePillClass: 'bg-emerald-600 text-white border-emerald-600 shadow-md',
+          idlePillClass: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 hover:border-emerald-300',
           timeClass: 'text-emerald-700 font-bold',
           dotClass: 'bg-emerald-500',
           iconColor: 'text-emerald-600',
           icon: 'film'
         };
       }
-      if (f.includes('carousel') || f.includes('vrtiljak')) {
+      if (f.includes('carousel') || f.includes('vrtiljak') || f.includes('karusel')) {
         return {
           name: 'carousel',
           label: 'Vrtiljak',
           cardClass: 'bg-sky-50 border-sky-200 text-sky-950 hover:bg-sky-100/80 hover:border-sky-300 shadow-xs',
           badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+          activePillClass: 'bg-sky-600 text-white border-sky-600 shadow-md',
+          idlePillClass: 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100 hover:border-sky-300',
           timeClass: 'text-sky-700 font-bold',
           dotClass: 'bg-sky-500',
           iconColor: 'text-sky-600',
@@ -5904,6 +5945,8 @@
           label: 'Fotografija / Grafika',
           cardClass: 'bg-amber-50 border-amber-200 text-amber-950 hover:bg-amber-100/80 hover:border-amber-300 shadow-xs',
           badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+          activePillClass: 'bg-amber-600 text-white border-amber-600 shadow-md',
+          idlePillClass: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 hover:border-amber-300',
           timeClass: 'text-amber-700 font-bold',
           dotClass: 'bg-amber-500',
           iconColor: 'text-amber-700',
@@ -5916,6 +5959,8 @@
           label: 'Zgodba (24h)',
           cardClass: 'bg-rose-50 border-rose-200 text-rose-950 hover:bg-rose-100/80 hover:border-rose-300 shadow-xs',
           badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+          activePillClass: 'bg-rose-600 text-white border-rose-600 shadow-md',
+          idlePillClass: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100 hover:border-rose-300',
           timeClass: 'text-rose-700 font-bold',
           dotClass: 'bg-rose-500',
           iconColor: 'text-rose-600',
@@ -5928,6 +5973,8 @@
           label: 'Članek / Tekst',
           cardClass: 'bg-purple-50 border-purple-200 text-purple-950 hover:bg-purple-100/80 hover:border-purple-300 shadow-xs',
           badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+          activePillClass: 'bg-purple-600 text-white border-purple-600 shadow-md',
+          idlePillClass: 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100 hover:border-purple-300',
           timeClass: 'text-purple-700 font-bold',
           dotClass: 'bg-purple-500',
           iconColor: 'text-purple-600',
@@ -5939,11 +5986,19 @@
         label: 'Objava',
         cardClass: 'bg-indigo-50 border-indigo-200 text-indigo-950 hover:bg-indigo-100/80 hover:border-indigo-300 shadow-xs',
         badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        activePillClass: 'bg-indigo-600 text-white border-indigo-600 shadow-md',
+        idlePillClass: 'bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300',
         timeClass: 'text-indigo-700 font-bold',
         dotClass: 'bg-indigo-500',
         iconColor: 'text-indigo-600',
         icon: 'calendar'
       };
+    }
+
+    function renderFormatBadgeHtml(format, fallbackLabel = 'Reels / Video', extraClass = '') {
+      const rawLabel = format || fallbackLabel;
+      const theme = getPostFormatTheme(rawLabel);
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border ${theme.badgeClass} ${extraClass}"><i data-lucide="${theme.icon}" class="w-3 h-3 ${theme.iconColor} shrink-0"></i><span>${escapeHtml(rawLabel)}</span></span>`;
     }
 
     function renderWsClientCalendar(client) {
@@ -5952,7 +6007,7 @@
       const activeIdeas = getClientActiveIdeas(client);
       const scripts = client.crm?.scripts || [];
       const shootDays = getClientShootDays(client).map(sd => {
-        const linkedScripts = (sd.script_ids || []).map(sid => scripts.find(s => s.id === sid)).filter(Boolean);
+        const linkedScripts = (sd.script_ids || []).map(sid => scripts.find(s => String(s.id) === String(sid))).filter(Boolean);
         return {
           ...sd,
           linkedScripts,
@@ -7749,8 +7804,8 @@
         name: 'Kratki vertikalni video',
         sub: 'Reels / TikTok / FB Reels / Shorts (9:16)',
         icon: 'film',
-        iconColor: 'text-emerald-400',
-        badgeBg: 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300',
+        iconColor: 'text-emerald-600',
+        badgeBg: 'bg-emerald-100 border border-emerald-200 text-emerald-800',
         defaultPlatforms: ['Instagram', 'TikTok', 'Facebook'],
         allowedPlatforms: ['Instagram', 'TikTok', 'Facebook', 'YouTube', 'LinkedIn', 'Pinterest'],
         calendarFormat: 'Reels / Video'
@@ -7760,8 +7815,8 @@
         name: 'Vrtiljak / Carousel',
         sub: 'Izobraževalni drsniki, TikTok foto vsebina, FB albumi, LinkedIn PDF',
         icon: 'copy',
-        iconColor: 'text-indigo-400',
-        badgeBg: 'bg-indigo-500/15 border border-indigo-500/30 text-indigo-300',
+        iconColor: 'text-sky-600',
+        badgeBg: 'bg-sky-100 border border-sky-200 text-sky-800',
         defaultPlatforms: ['Instagram', 'TikTok', 'Facebook'],
         allowedPlatforms: ['Instagram', 'TikTok', 'Facebook', 'LinkedIn', 'Pinterest'],
         calendarFormat: 'Vrtiljak (Carousel)'
@@ -7771,8 +7826,8 @@
         name: 'Statična slika / Grafika',
         sub: 'Fotografije izdelkov, citati, vizualna obvestila',
         icon: 'image',
-        iconColor: 'text-amber-400',
-        badgeBg: 'bg-amber-500/15 border border-amber-500/30 text-amber-300',
+        iconColor: 'text-amber-700',
+        badgeBg: 'bg-amber-100 border border-amber-200 text-amber-800',
         defaultPlatforms: ['Instagram', 'Facebook'],
         allowedPlatforms: ['Instagram', 'Facebook', 'LinkedIn', 'Pinterest'],
         calendarFormat: 'Fotografija / Grafika'
@@ -7782,8 +7837,8 @@
         name: 'Zgodbe / Stories (24h)',
         sub: 'Vsakodnevna utripa, ankete, hitre povezave, Q&A',
         icon: 'smartphone',
-        iconColor: 'text-rose-400',
-        badgeBg: 'bg-rose-500/15 border border-rose-500/30 text-rose-300',
+        iconColor: 'text-rose-600',
+        badgeBg: 'bg-rose-100 border border-rose-200 text-rose-800',
         defaultPlatforms: ['Instagram', 'Facebook'],
         allowedPlatforms: ['Instagram', 'Facebook', 'TikTok'],
         calendarFormat: 'Zgodba (Story)'
@@ -7793,8 +7848,8 @@
         name: 'Tekstovna objava / Članek',
         sub: 'Strokovna mnenja, novice, LinkedIn diskusije',
         icon: 'file-text',
-        iconColor: 'text-sky-400',
-        badgeBg: 'bg-sky-500/15 border border-sky-500/30 text-sky-300',
+        iconColor: 'text-purple-600',
+        badgeBg: 'bg-purple-100 border border-purple-200 text-purple-800',
         defaultPlatforms: ['LinkedIn', 'Facebook'],
         allowedPlatforms: ['LinkedIn', 'Facebook'],
         calendarFormat: 'Tekstovna objava / Članek'
@@ -8072,11 +8127,9 @@
       container.innerHTML = ideas.map(idea => `
         <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 transition flex items-center justify-between gap-3 text-xs">
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="font-bold text-white truncate">${escapeHtml(idea.title)}</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
-                ${escapeHtml(idea.format || 'Video')}
-              </span>
+              ${renderFormatBadgeHtml(idea.format, 'Reels / Video', 'shrink-0')}
               ${idea.pillar ? `<span class="text-[10px] text-slate-400">#${escapeHtml(idea.pillar)}</span>` : ''}
             </div>
             ${idea.notes ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(idea.notes)}</p>` : ''}
@@ -8563,17 +8616,17 @@
                   </div>
                 ` : `
                   <div class="space-y-3">
-                    ${activeIdeas.map(idea => `
-                      <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 transition shadow-sm space-y-2 group">
+                    ${activeIdeas.map(idea => {
+                      const ideaTheme = getPostFormatTheme(idea.format || 'Reels / Video');
+                      return `
+                      <div class="p-3.5 rounded-2xl border ${ideaTheme.cardClass} transition shadow-sm space-y-2 group">
                         <div class="flex items-center justify-between gap-1 flex-wrap">
-                          <span class="px-2 py-0.5 rounded-lg text-[9px] font-black bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                            ${escapeHtml(idea.format || 'Reels / Video')}
-                          </span>
-                          ${idea.pillar ? `<span class="px-2 py-0.5 rounded-lg text-[9px] font-bold bg-slate-800 text-slate-400">#${escapeHtml(idea.pillar)}</span>` : ''}
+                          ${renderFormatBadgeHtml(idea.format, 'Reels / Video')}
+                          ${idea.pillar ? `<span class="px-2 py-0.5 rounded-lg text-[9px] font-bold bg-white/80 text-slate-600 border border-slate-200">#${escapeHtml(idea.pillar)}</span>` : ''}
                         </div>
-                        <h5 class="text-xs font-bold text-white group-hover:text-amber-300 transition leading-snug">${escapeHtml(idea.title)}</h5>
-                        ${idea.notes ? `<p class="text-[11px] text-slate-400 line-clamp-3 leading-relaxed">${escapeHtml(idea.notes)}</p>` : ''}
-                        <div class="pt-2 border-t border-slate-800/70 flex items-center justify-between">
+                        <h5 class="text-xs font-bold text-slate-900 group-hover:text-indigo-700 transition leading-snug">${escapeHtml(idea.title)}</h5>
+                        ${idea.notes ? `<p class="text-[11px] text-slate-600 line-clamp-3 leading-relaxed">${escapeHtml(idea.notes)}</p>` : ''}
+                        <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between">
                           <span class="text-[10px] text-slate-500 font-mono">${idea.created_at ? new Date(idea.created_at).toLocaleDateString('sl-SI') : ''}</span>
                           <button type="button" onclick="applyIdeaToScriptStudio('${idea.id}')" class="px-3 py-1 rounded-xl text-[11px] font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition active:scale-95 shadow-xs flex items-center gap-1">
                             <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i>
@@ -8581,7 +8634,8 @@
                           </button>
                         </div>
                       </div>
-                    `).join('')}
+                    `;
+                    }).join('')}
                   </div>
                 `}
               </div>
@@ -8640,9 +8694,12 @@
                   <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Format vsebine</label>
                   <div id="formatPillsContainer" class="flex flex-wrap gap-2">
                     ${['Reels / Video (9:16)', 'Vrtiljak (Carousel)', 'Fotografija / Grafika', 'Zgodba (Story)', 'Članek / Tekst'].map(fmt => {
-                      const isSel = sFormat === fmt || (fmt.startsWith('Reels') && sFormat.includes('Reels'));
+                      const fmtTheme = getPostFormatTheme(fmt);
+                      const isSel = sFormat === fmt || getPostFormatTheme(sFormat).name === fmtTheme.name;
                       return `
-                        <button type="button" onclick="selectScriptFormat('${escapeHtml(fmt)}')" class="format-pill px-4 py-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-2 ${isSel ? 'bg-indigo-600 text-white border-indigo-500 shadow-md' : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'}">
+                        <button type="button" data-format="${escapeHtml(fmt)}" onclick="selectScriptFormat('${escapeHtml(fmt)}')" class="format-pill px-4 py-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-2 ${isSel ? fmtTheme.activePillClass : fmtTheme.idlePillClass}">
+                          <span class="w-2 h-2 rounded-full ${isSel ? 'bg-white' : fmtTheme.dotClass} shrink-0"></span>
+                          <i data-lucide="${fmtTheme.icon}" class="w-3.5 h-3.5 ${isSel ? 'text-white' : fmtTheme.iconColor} shrink-0"></i>
                           <span>${escapeHtml(fmt)}</span>
                         </button>
                       `;
@@ -9202,26 +9259,26 @@
               </div>
             ` : `
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                ${activeIdeas.map(idea => `
-                  <div class="p-5 rounded-3xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition shadow-lg flex flex-col justify-between gap-4 group">
+                ${activeIdeas.map(idea => {
+                  const ideaTheme = getPostFormatTheme(idea.format || 'Reels / Video');
+                  return `
+                  <div class="p-5 rounded-3xl border ${ideaTheme.cardClass} transition shadow-sm flex flex-col justify-between gap-4 group">
                     <div class="space-y-2">
                       <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2">
-                          <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                            ${escapeHtml(idea.format || 'Reels / Video')}
-                          </span>
-                          ${idea.pillar ? `<span class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">#${escapeHtml(idea.pillar)}</span>` : ''}
+                        <div class="flex items-center gap-2 flex-wrap">
+                          ${renderFormatBadgeHtml(idea.format, 'Reels / Video', 'rounded-xl px-2.5 py-1')}
+                          ${idea.pillar ? `<span class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-white/80 text-slate-600 border border-slate-200">#${escapeHtml(idea.pillar)}</span>` : ''}
                         </div>
                         <span class="text-[10px] text-slate-500 font-mono">
                           ${idea.created_at ? new Date(idea.created_at).toLocaleDateString('sl-SI') : ''}
                         </span>
                       </div>
 
-                      <h4 class="text-base font-bold text-white leading-snug group-hover:text-amber-300 transition">${escapeHtml(idea.title)}</h4>
-                      ${idea.notes ? `<p class="text-xs text-slate-400 whitespace-pre-wrap leading-relaxed">${escapeHtml(idea.notes)}</p>` : ''}
+                      <h4 class="text-base font-bold text-slate-900 leading-snug group-hover:text-indigo-700 transition">${escapeHtml(idea.title)}</h4>
+                      ${idea.notes ? `<p class="text-xs text-slate-600 whitespace-pre-wrap leading-relaxed">${escapeHtml(idea.notes)}</p>` : ''}
                     </div>
 
-                    <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                    <div class="pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
                         <button type="button" onclick="openScriptPage('${client.id}', null, '${idea.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-purple-300 hover:text-white bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/30 transition flex items-center gap-1.5 active:scale-95 shadow-xs" title="Razvij to idejo v scenarij">
                           <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>
@@ -9230,7 +9287,7 @@
                       </div>
 
                       <div class="flex items-center gap-1">
-                        <button type="button" onclick="editIdeaOnPage('${client.id}', '${idea.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition flex items-center gap-1" title="Uredi idejo">
+                        <button type="button" onclick="editIdeaOnPage('${client.id}', '${idea.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-white/80 transition flex items-center gap-1" title="Uredi idejo">
                           <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                           <span>Uredi</span>
                         </button>
@@ -9240,7 +9297,8 @@
                       </div>
                     </div>
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
             `}
           </div>
@@ -9265,7 +9323,8 @@
                     <div class="p-5 rounded-3xl bg-slate-900/50 border border-slate-800/60 opacity-80 hover:opacity-100 transition shadow-md flex flex-col justify-between gap-4 group">
                       <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                          <div class="flex items-center gap-2">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            ${renderFormatBadgeHtml(idea.format, 'Reels / Video', 'rounded-xl px-2.5 py-1')}
                             <span class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                               <i data-lucide="check" class="w-3 h-3"></i> Porabljena ideja
                             </span>
@@ -9640,8 +9699,9 @@
       const stageIcons = { unfilmed: 'video', filmed: 'clapperboard', published: 'send' };
 
       const cardHtml = (s) => {
-        const days = shootDayMap.get(s.id) || [];
+        const days = shootDayMap.get(String(s.id)) || [];
         const isFilmed = Boolean(s.is_filmed);
+        const fmtTheme = getPostFormatTheme(s.format || 'Reels / Video');
         const decision = s.client_decision === 'approved' ? 'approved' : (s.client_decision === 'rejected' ? 'rejected' : 'pending');
         const stage = stageOf(s);
         const pubInfo = publishedInfoMap.get(String(s.id));
@@ -9675,7 +9735,8 @@
           ? mmItem('printer', 'Natisni snemalno knjigo', `printScript('${client.id}', '${s.id}')`)
           : '';
 
-        const meta = [escapeHtml(s.format || 'Reels / Video'), s.pillar ? '#' + escapeHtml(s.pillar) : ''].filter(Boolean).join(' · ');
+        const formatBadge = renderFormatBadgeHtml(s.format, 'Reels / Video');
+        const pillarTag = s.pillar ? `<span class="text-[11px] font-semibold text-slate-600">#${escapeHtml(s.pillar)}</span>` : '';
         const menu = mmMenu(
           mmItem('check', decision === 'approved' ? 'Odstrani potrditev' : 'Označi kot potrjen', `setScriptClientDecision('${client.id}', '${s.id}', 'approved')`, 'ok') +
           mmItem('x', decision === 'rejected' ? 'Odstrani zavrnitev' : 'Označi kot zavrnjen', `setScriptClientDecision('${client.id}', '${s.id}', 'rejected')`) +
@@ -9688,12 +9749,12 @@
           mmItem('trash-2', 'Izbriši scenarij', `handleDeleteScriptFromPage('${client.id}', '${s.id}')`, 'danger')
         );
         return `
-          <article class="sc-card st-${stage}" onclick="openScriptPage('${client.id}', '${s.id}')">
+          <article class="sc-card fmt-${fmtTheme.name} st-${stage}" onclick="openScriptPage('${client.id}', '${s.id}')">
             <div class="flex items-start justify-between gap-2">
               <h3 class="sc-title" title="${escapeHtml(s.title || 'Brez naslova')}">${escapeHtml(s.title || 'Brez naslova')}</h3>
               ${menu}
             </div>
-            <div class="sc-meta">${meta}</div>
+            <div class="sc-meta">${formatBadge}${pillarTag}</div>
             <div class="flex items-center gap-1.5 flex-wrap mt-auto">${stageBadge}${decisionChip}${prodChip}</div>
           </article>`;
       };
@@ -11869,8 +11930,9 @@
       const shootDays = getClientShootDays(client);
       shootDays.forEach(sd => {
         (sd.script_ids || []).forEach(sid => {
-          if (!map.has(sid)) map.set(sid, []);
-          map.get(sid).push(sd);
+          const key = String(sid);
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push(sd);
         });
       });
       return map;
@@ -11886,8 +11948,67 @@
     function initShootDayFilmedMap(client) {
       window.shootDayModalFilmedMap = new Map();
       (client?.crm?.scripts || []).forEach(s => {
-        window.shootDayModalFilmedMap.set(s.id, Boolean(s.is_filmed));
+        window.shootDayModalFilmedMap.set(String(s.id), Boolean(s.is_filmed));
       });
+    }
+
+    // Enotna funkcija za posodobitev statusa "posneto" na scenariju in povezanih objavah po celem CRM-ju
+    function applyScriptFilmedState(client, scriptId, nextFilmed, nowIso = null) {
+      if (!client || !client.crm || !Array.isArray(client.crm.scripts)) return { changed: false, script: null };
+      const sid = String(scriptId);
+      const script = client.crm.scripts.find(s => String(s.id) === sid);
+      if (!script) return { changed: false, script: null };
+
+      const targetFilmed = Boolean(nextFilmed);
+      const timestamp = nowIso || new Date().toISOString();
+      const prevFilmed = Boolean(script.is_filmed);
+
+      script.is_filmed = targetFilmed;
+      script.filmed_at = targetFilmed ? (script.filmed_at || timestamp) : null;
+
+      if (window.shootDayModalFilmedMap) {
+        window.shootDayModalFilmedMap.set(sid, targetFilmed);
+      }
+
+      // Če je scenarij odznačen kot neposnet, ne more ostati označen kot objavljen
+      if (!targetFilmed) {
+        script.is_published = false;
+        script.published_auto = false;
+        script.published_date = null;
+        script.published_time = null;
+        script.published_at = null;
+        (client.crm.content_calendar || []).forEach(p => {
+          if (getPostLinkedScriptId(p) === sid) {
+            if (p.prod_status === 'published' || p.pub_status === 'published') {
+              p.prod_status = 'planned';
+              p.pub_status = 'scheduled';
+            }
+            p.skip_auto_publish = true;
+          }
+        });
+      }
+
+      return { changed: prevFilmed !== targetFilmed, script };
+    }
+
+    async function persistClientCrmUpdate(client, nowIso = null) {
+      if (!client || !supabaseClient) return false;
+      const timestamp = nowIso || new Date().toISOString();
+      const answersPayload = {
+        ...client.answers,
+        crm: client.crm
+      };
+      const { error } = await supabaseClient
+        .from('marketing_questionnaires')
+        .update({
+          answers: answersPayload,
+          updated_at: timestamp
+        })
+        .eq('id', client.id);
+
+      if (error) throw error;
+      client.answers = answersPayload;
+      return true;
     }
 
     function openAddShootDayModal(presetClientId = null, presetDate = null) {
@@ -11966,8 +12087,8 @@
       const searchInput = document.getElementById('shootDayScriptSearchInput');
       if (searchInput) searchInput.value = '';
 
-      const validScriptIds = new Set((client.crm?.scripts || []).map(s => s.id));
-      window.shootDayModalSelectedScriptIds = new Set((shootDay.script_ids || []).filter(id => validScriptIds.has(id)));
+      const validScriptIds = new Set((client.crm?.scripts || []).map(s => String(s.id)));
+      window.shootDayModalSelectedScriptIds = new Set((shootDay.script_ids || []).map(id => String(id)).filter(id => validScriptIds.has(id)));
       // Pri odpiranju obstoječega snemalnega dne prikaži SAMO dodeljene scenarije (izbirnik za dodajanje je zaprt)
       window.shootDayPickerOpen = false;
       initShootDayFilmedMap(client);
@@ -12001,25 +12122,110 @@
     }
 
     function toggleShootDayScriptSelection(scriptId, isChecked) {
+      const sid = String(scriptId);
       if (isChecked) {
-        window.shootDayModalSelectedScriptIds.add(scriptId);
+        window.shootDayModalSelectedScriptIds.add(sid);
       } else {
-        window.shootDayModalSelectedScriptIds.delete(scriptId);
+        window.shootDayModalSelectedScriptIds.delete(sid);
       }
       renderShootDayScriptsChecklist();
     }
 
-    function toggleShootDayScriptFilmed(scriptId) {
-      const curr = Boolean(window.shootDayModalFilmedMap.get(scriptId));
-      window.shootDayModalFilmedMap.set(scriptId, !curr);
+    async function toggleShootDayScriptFilmed(scriptId) {
+      const sid = String(scriptId);
+      const clientId = document.getElementById('shootDayModalClientId')?.value || currentClientId;
+      const client = clients.find(c => c.id === clientId);
+      const curr = Boolean(window.shootDayModalFilmedMap.get(sid));
+      const nextFilmed = !curr;
+
+      if (!client || !client.crm?.scripts) {
+        window.shootDayModalFilmedMap.set(sid, nextFilmed);
+        renderShootDayScriptsChecklist();
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      const targetScript = client.crm.scripts.find(s => String(s.id) === sid);
+      const snapshot = targetScript ? {
+        is_filmed: targetScript.is_filmed,
+        filmed_at: targetScript.filmed_at,
+        is_published: targetScript.is_published,
+        published_auto: targetScript.published_auto,
+        published_date: targetScript.published_date,
+        published_time: targetScript.published_time,
+        published_at: targetScript.published_at
+      } : null;
+
+      applyScriptFilmedState(client, sid, nextFilmed, nowIso);
       renderShootDayScriptsChecklist();
+      updateTopLevelView();
+
+      try {
+        await persistClientCrmUpdate(client, nowIso);
+        showToast(nextFilmed
+          ? 'Video označen kot posnet po celotnem CRM-ju!'
+          : 'Oznaka »Posneto« je odstranjena po celotnem CRM-ju.'
+        );
+      } catch (err) {
+        console.error('Napaka pri sinhronizaciji statusa posnetka:', err);
+        if (targetScript && snapshot) {
+          Object.assign(targetScript, snapshot);
+          window.shootDayModalFilmedMap.set(sid, Boolean(snapshot.is_filmed));
+          renderShootDayScriptsChecklist();
+          updateTopLevelView();
+        }
+        showToast('Napaka pri shranjevanju statusa posnetka');
+      }
     }
 
-    function markAllSelectedShootDayScriptsFilmed() {
-      window.shootDayModalSelectedScriptIds.forEach(sid => {
-        window.shootDayModalFilmedMap.set(sid, true);
+    async function markAllSelectedShootDayScriptsFilmed() {
+      const clientId = document.getElementById('shootDayModalClientId')?.value || currentClientId;
+      const client = clients.find(c => c.id === clientId);
+      const selectedIds = Array.from(window.shootDayModalSelectedScriptIds || []).map(id => String(id));
+      if (selectedIds.length === 0) return;
+
+      if (!client || !client.crm?.scripts) {
+        selectedIds.forEach(sid => window.shootDayModalFilmedMap.set(sid, true));
+        renderShootDayScriptsChecklist();
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      let changedCount = 0;
+      const snapshots = new Map();
+
+      selectedIds.forEach(sid => {
+        const sc = client.crm.scripts.find(s => String(s.id) === sid);
+        if (sc) {
+          snapshots.set(sid, { is_filmed: sc.is_filmed, filmed_at: sc.filmed_at });
+          const res = applyScriptFilmedState(client, sid, true, nowIso);
+          if (res.changed) changedCount++;
+        }
       });
+
       renderShootDayScriptsChecklist();
+      updateTopLevelView();
+
+      try {
+        await persistClientCrmUpdate(client, nowIso);
+        showToast(changedCount > 0
+          ? `Vsi dodeljeni videi (${selectedIds.length}) označeni kot posneti po celotnem CRM-ju!`
+          : 'Vsi dodeljeni videi so že označeni kot posneti.'
+        );
+      } catch (err) {
+        console.error('Napaka pri množičnem označevanju posnetkov:', err);
+        snapshots.forEach((snap, sid) => {
+          const sc = client.crm.scripts.find(s => String(s.id) === sid);
+          if (sc) {
+            sc.is_filmed = snap.is_filmed;
+            sc.filmed_at = snap.filmed_at;
+            window.shootDayModalFilmedMap.set(sid, Boolean(snap.is_filmed));
+          }
+        });
+        renderShootDayScriptsChecklist();
+        updateTopLevelView();
+        showToast('Napaka pri shranjevanju statusa posnetkov');
+      }
     }
 
     function renderShootDayScriptsChecklist() {
@@ -12038,8 +12244,8 @@
       const query = (document.getElementById('shootDayScriptSearchInput')?.value || '').trim().toLowerCase();
 
       const selectedIds = window.shootDayModalSelectedScriptIds || new Set();
-      const selectedList = scripts.filter(s => selectedIds.has(s.id));
-      const selectedFilmedCount = selectedList.filter(s => Boolean(window.shootDayModalFilmedMap.get(s.id))).length;
+      const selectedList = scripts.filter(s => selectedIds.has(String(s.id)));
+      const selectedFilmedCount = selectedList.filter(s => Boolean(window.shootDayModalFilmedMap.get(String(s.id)))).length;
       const hasUnfilmedSelected = selectedList.length > 0 && selectedFilmedCount < selectedList.length;
 
       if (summaryEl) {
@@ -12076,27 +12282,28 @@
         `;
       } else {
         container.innerHTML = selectedList.map(s => {
-          const isFilmed = Boolean(window.shootDayModalFilmedMap.get(s.id));
+          const isFilmed = Boolean(window.shootDayModalFilmedMap.get(String(s.id)));
+          const sTheme = getPostFormatTheme(s.format || 'Reels / Video');
           return `
-            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border bg-indigo-500/10 border-indigo-500/40 transition">
+            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border ${sTheme.cardClass} transition">
               <div class="min-w-0 flex-1">
-                <div class="text-xs font-bold text-white truncate">${escapeHtml(s.title || 'Brez naslova')}</div>
-                <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/25">${escapeHtml(s.format || 'Video')}</span>
-                  ${s.pillar ? `<span class="text-[10px] text-slate-400 truncate">#${escapeHtml(s.pillar)}</span>` : ''}
+                <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(s.title || 'Brez naslova')}</div>
+                <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                  ${renderFormatBadgeHtml(s.format, 'Reels / Video')}
+                  ${s.pillar ? `<span class="text-[10px] font-semibold text-slate-600 truncate">#${escapeHtml(s.pillar)}</span>` : ''}
                 </div>
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="toggleShootDayScriptFilmed('${s.id}')" title="${isFilmed ? 'Posneto — klikni za preklic' : 'Označi scenarij kot posnet (omogoči dodajanje v objave)'}" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition inline-flex items-center gap-1 cursor-pointer border ${
+                <button type="button" onclick="toggleShootDayScriptFilmed('${s.id}')" title="${isFilmed ? 'Posneto — klikni za preklic' : 'Označi scenarij kot posnet po celotnem CRM-ju'}" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition inline-flex items-center gap-1 cursor-pointer border ${
                   isFilmed
                     ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
-                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-emerald-500/50 hover:text-emerald-300'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-500 hover:text-emerald-700'
                 }">
                   <i data-lucide="${isFilmed ? 'check-circle-2' : 'video'}" class="w-3 h-3"></i>
                   <span>${isFilmed ? 'Posneto' : 'Posnemi'}</span>
                 </button>
-                <button type="button" onclick="toggleShootDayScriptSelection('${s.id}', false)" title="Odstrani scenarij s tega snemalnega dne" aria-label="Odstrani scenarij" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer">
+                <button type="button" onclick="toggleShootDayScriptSelection('${s.id}', false)" title="Odstrani scenarij s tega snemalnega dne" aria-label="Odstrani scenarij" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                   <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -12116,7 +12323,7 @@
         };
 
         const availableUnfilmed = scripts.filter(s => {
-          if (selectedIds.has(s.id)) return false;
+          if (selectedIds.has(String(s.id))) return false;
           if (getScriptStage(s, pubIds) !== 'unfilmed') return false;
           if (!query) return true;
           return (s.title || '').toLowerCase().includes(query) ||
@@ -12128,18 +12335,19 @@
           availableContainer.innerHTML = `<p class="text-center text-xs text-slate-500 py-3">${scripts.length === 0 ? 'Ta naročnik še nima napisanih scenarijev.' : (query ? 'Noben neposnet scenarij ne ustreza iskanju.' : 'Vsi neposneti scenariji so že dodeljeni.')}</p>`;
         } else {
           availableContainer.innerHTML = availableUnfilmed.map(s => {
-            const otherShootDays = (shootDayMap.get(s.id) || []).filter(sd => sd.id !== currentShootDayId);
+            const otherShootDays = (shootDayMap.get(String(s.id)) || []).filter(sd => sd.id !== currentShootDayId);
+            const sTheme = getPostFormatTheme(s.format || 'Reels / Video');
             return `
-              <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl border bg-slate-900/70 border-slate-800 hover:border-slate-700 transition">
+              <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl border ${sTheme.cardClass} transition">
                 <div class="min-w-0 flex-1">
-                  <div class="text-xs font-bold text-white truncate">${escapeHtml(s.title || 'Brez naslova')}</div>
-                  <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/25">${escapeHtml(s.format || 'Video')}</span>
-                    ${s.pillar ? `<span class="text-[10px] text-slate-400 truncate">#${escapeHtml(s.pillar)}</span>` : ''}
+                  <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(s.title || 'Brez naslova')}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                    ${renderFormatBadgeHtml(s.format, 'Reels / Video')}
+                    ${s.pillar ? `<span class="text-[10px] font-semibold text-slate-600 truncate">#${escapeHtml(s.pillar)}</span>` : ''}
                     ${otherShootDays.length > 0 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">Na snemanju ${formatShortDate(otherShootDays[0].date)}</span>` : ''}
                   </div>
                 </div>
-                <button type="button" onclick="toggleShootDayScriptSelection('${s.id}', true)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-indigo-300 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 transition inline-flex items-center gap-1 shrink-0 cursor-pointer">
+                <button type="button" onclick="toggleShootDayScriptSelection('${s.id}', true)" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-200 transition inline-flex items-center gap-1 shrink-0 cursor-pointer shadow-xs">
                   <i data-lucide="plus" class="w-3 h-3"></i>
                   <span>Dodaj</span>
                 </button>
@@ -12172,18 +12380,13 @@
       const notesVal = document.getElementById('shootDayNotesInput').value.trim();
       const scriptIds = Array.from(window.shootDayModalSelectedScriptIds || []);
 
-      // Posodobi status posnetih scenarijev iz modala
+      // Posodobi status posnetih scenarijev iz modala (enotna logika po celem CRM-ju)
       const nowIso = new Date().toISOString();
       client.crm.scripts.forEach(s => {
-        if (window.shootDayModalFilmedMap && window.shootDayModalFilmedMap.has(s.id)) {
-          const nextFilmed = Boolean(window.shootDayModalFilmedMap.get(s.id));
-          if (nextFilmed && !s.is_filmed) {
-            s.is_filmed = true;
-            s.filmed_at = nowIso;
-          } else if (!nextFilmed && s.is_filmed) {
-            s.is_filmed = false;
-            s.filmed_at = null;
-          }
+        const sid = String(s.id);
+        if (window.shootDayModalFilmedMap && window.shootDayModalFilmedMap.has(sid)) {
+          const nextFilmed = Boolean(window.shootDayModalFilmedMap.get(sid));
+          applyScriptFilmedState(client, sid, nextFilmed, nowIso);
         }
       });
 
@@ -12210,7 +12413,7 @@
       closeShootDayModal();
 
       const filmedInDay = scriptIds.filter(sid => {
-        const sc = client.crm.scripts.find(s => s.id === sid);
+        const sc = client.crm.scripts.find(s => String(s.id) === String(sid));
         return sc && sc.is_filmed;
       }).length;
 
@@ -12277,54 +12480,22 @@
     async function toggleScriptFilmedStatus(clientId, scriptId) {
       const client = clients.find(c => c.id === clientId);
       if (!client || !client.crm?.scripts || !supabaseClient) return;
-      const script = client.crm.scripts.find(s => s.id === scriptId);
+      const script = client.crm.scripts.find(s => String(s.id) === String(scriptId));
       if (!script) return;
 
-      script.is_filmed = !script.is_filmed;
-      script.filmed_at = script.is_filmed ? new Date().toISOString() : null;
+      const nowIso = new Date().toISOString();
+      const nextFilmed = !Boolean(script.is_filmed);
+      applyScriptFilmedState(client, script.id, nextFilmed, nowIso);
 
-      // Če je scenarij odznačen kot neposnet, ne more ostati označen kot objavljen
-      if (!script.is_filmed) {
-        script.is_published = false;
-        script.published_auto = false;
-        script.published_date = null;
-        script.published_time = null;
-        script.published_at = null;
-        (client.crm.content_calendar || []).forEach(p => {
-          if (getPostLinkedScriptId(p) === String(script.id)) {
-            if (p.prod_status === 'published' || p.pub_status === 'published') {
-              p.prod_status = 'planned';
-              p.pub_status = 'scheduled';
-            }
-            p.skip_auto_publish = true;
-          }
-        });
-      }
-
-      if (activeTopTab === 'scripts') {
-        renderScriptsListPage(client, currentScriptsFilter);
-      }
+      updateTopLevelView();
 
       try {
-        const answersPayload = {
-          ...client.answers,
-          crm: client.crm
-        };
-        const { error } = await supabaseClient
-          .from('marketing_questionnaires')
-          .update({
-            answers: answersPayload,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', client.id);
-
-        if (error) throw error;
-        client.answers = answersPayload;
+        await persistClientCrmUpdate(client, nowIso);
         showToast(script.is_filmed
           ? 'Scenarij označen kot posnet — zdaj ga lahko povežete z objavo ali označite kot objavljen!'
           : 'Oznaka »Posneto« je odstranjena.'
         );
-        if (activeTopTab === 'workspace') renderWorkspace();
+        updateTopLevelView();
       } catch (err) {
         console.error('Napaka pri posodobitvi statusa snemanja:', err);
         showToast('Napaka pri shranjevanju statusa scenarija');
@@ -13743,12 +13914,17 @@ TEHNIČNE SPECIFIKACIJE:
     function selectScriptFormat(formatName) {
       const input = document.getElementById('spFormat');
       if (input) input.value = formatName;
+      const selectedThemeName = getPostFormatTheme(formatName).name;
       document.querySelectorAll('#formatPillsContainer .format-pill').forEach(btn => {
-        const text = btn.textContent.trim();
-        if (text === formatName) {
-          btn.className = 'format-pill px-4 py-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-2 bg-indigo-600 text-white border-indigo-500 shadow-md';
-        } else {
-          btn.className = 'format-pill px-4 py-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-2 bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white';
+        const btnFormat = btn.dataset.format || btn.textContent.trim();
+        const btnTheme = getPostFormatTheme(btnFormat);
+        const isSel = btnFormat === formatName || btnTheme.name === selectedThemeName;
+        btn.className = `format-pill px-4 py-2.5 rounded-xl border text-xs font-bold transition flex items-center gap-2 ${isSel ? btnTheme.activePillClass : btnTheme.idlePillClass}`;
+        const dot = btn.querySelector('span.rounded-full');
+        if (dot) dot.className = `w-2 h-2 rounded-full ${isSel ? 'bg-white' : btnTheme.dotClass} shrink-0`;
+        const iconEl = btn.querySelector('svg, i[data-lucide]');
+        if (iconEl) {
+          iconEl.setAttribute('class', `w-3.5 h-3.5 ${isSel ? 'text-white' : btnTheme.iconColor} shrink-0`);
         }
       });
     }

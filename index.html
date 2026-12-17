@@ -2984,15 +2984,15 @@
     const CLIENT_FORMAT_THEMES = {
       video: {
         label: 'Reels / Video',
-        icon: 'video',
-        bg: 'bg-indigo-50 border-indigo-200 text-indigo-950 hover:bg-indigo-100/90',
-        badge: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-        dot: 'bg-indigo-600',
-        timeColor: 'text-indigo-700'
+        icon: 'film',
+        bg: 'bg-emerald-50 border-emerald-200 text-emerald-950 hover:bg-emerald-100/90',
+        badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        dot: 'bg-emerald-500',
+        timeColor: 'text-emerald-700'
       },
       carousel: {
         label: 'Vrtiljak / Karusel',
-        icon: 'layers',
+        icon: 'copy',
         bg: 'bg-sky-50 border-sky-200 text-sky-950 hover:bg-sky-100/90',
         badge: 'bg-sky-100 text-sky-800 border-sky-200',
         dot: 'bg-sky-500',
@@ -3014,22 +3014,31 @@
         dot: 'bg-rose-500',
         timeColor: 'text-rose-700'
       },
+      text: {
+        label: 'Članek / Tekst',
+        icon: 'file-text',
+        bg: 'bg-purple-50 border-purple-200 text-purple-950 hover:bg-purple-100/90',
+        badge: 'bg-purple-100 text-purple-800 border-purple-200',
+        dot: 'bg-purple-500',
+        timeColor: 'text-purple-700'
+      },
       default: {
         label: 'Objava',
         icon: 'calendar',
-        bg: 'bg-slate-50 border-slate-200 text-slate-900 hover:bg-slate-100',
-        badge: 'bg-slate-100 text-slate-800 border-slate-200',
-        dot: 'bg-slate-500',
-        timeColor: 'text-slate-700'
+        bg: 'bg-indigo-50 border-indigo-200 text-indigo-950 hover:bg-indigo-100/90',
+        badge: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        dot: 'bg-indigo-500',
+        timeColor: 'text-indigo-700'
       }
     };
 
     function getClientFormatTheme(formatStr) {
       const f = (formatStr || '').toLowerCase();
-      if (f.includes('video') || f.includes('reels') || f.includes('tiktok')) return CLIENT_FORMAT_THEMES.video;
+      if (f.includes('video') || f.includes('reels') || f.includes('tiktok') || f.includes('shorts')) return CLIENT_FORMAT_THEMES.video;
       if (f.includes('vrtiljak') || f.includes('carousel') || f.includes('karusel')) return CLIENT_FORMAT_THEMES.carousel;
-      if (f.includes('slika') || f.includes('foto') || f.includes('grafika')) return CLIENT_FORMAT_THEMES.image;
+      if (f.includes('slika') || f.includes('foto') || f.includes('grafika') || f.includes('image') || f.includes('photo')) return CLIENT_FORMAT_THEMES.image;
       if (f.includes('story') || f.includes('zgodba')) return CLIENT_FORMAT_THEMES.story;
+      if (f.includes('tekst') || f.includes('članek') || f.includes('clanek') || f.includes('text')) return CLIENT_FORMAT_THEMES.text;
       return CLIENT_FORMAT_THEMES.default;
     }
 
@@ -3350,7 +3359,7 @@
       const modal = document.getElementById('clientPostModal');
       if (!modal) return;
 
-      const linkedScripts = (sd.script_ids || []).map(sid => scripts.find(s => s.id === sid)).filter(Boolean);
+      const linkedScripts = (sd.script_ids || []).map(sid => scripts.find(s => String(s.id) === String(sid))).filter(Boolean);
       const filmedCount = linkedScripts.filter(s => s.is_filmed).length;
 
       const badgesEl = document.getElementById('clientModalBadges');
@@ -3418,7 +3427,7 @@
       const crm = currentClientData?.answers?.crm || existingCrmAnswers || {};
       const clientScripts = Array.isArray(crm.scripts) ? crm.scripts : [];
       const shootDays = (Array.isArray(crm.shoot_days) ? crm.shoot_days : []).map(sd => {
-        const linked = (sd.script_ids || []).map(sid => clientScripts.find(s => s.id === sid)).filter(Boolean);
+        const linked = (sd.script_ids || []).map(sid => clientScripts.find(s => String(s.id) === String(sid))).filter(Boolean);
         return { ...sd, totalScripts: linked.length, filmedCount: linked.filter(s => s.is_filmed).length };
       });
       const now = new Date();
