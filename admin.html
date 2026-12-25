@@ -12876,7 +12876,7 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
 
         if (error) throw error;
         if (!data || data.length === 0) {
-          throw new Error('Brisanje v bazi ni bilo dovoljeno ali zapis ne obstaja več.');
+          throw new Error('Brisanje v bazi ni dovoljeno (manjka DELETE RLS politika na tabeli marketing_questionnaires) ali zapis ne obstaja več.');
         }
 
         clients = clients.filter(c => String(c.id) !== String(client.id));
@@ -12893,7 +12893,8 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
         }
       } catch (err) {
         console.error('Napaka pri brisanju naročnika:', err);
-        showToast('Napaka pri brisanju naročnika iz baze!');
+        const msg = err?.message || 'neznana napaka';
+        showToast(`Napaka pri brisanju: ${msg}`);
       }
     }
 
