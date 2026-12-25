@@ -2762,8 +2762,8 @@
 
       const strategyStats = calculateStrategyStats(crm, answers);
       
-      // Determine status strictly based on all 20 questions
-      let status = crm.status;
+      // Determine status: prefer explicitly saved crm.status, then DB status column, then fallback from 20 questions
+      let status = crm.status || record.status;
       if (!status) {
         if (stats.answeredCount === 20) status = 'questionnaire_completed';
         else if (stats.answeredCount > 0) status = 'questionnaire_in_progress';
@@ -7186,28 +7186,65 @@
       const client = clients.find(c => c.id === clientId);
       if (!client || !supabaseClient) return;
 
+      const prevStatus = client.status;
+      const prevCrmStatus = client.crm?.status;
+      const prevUpdatedAt = client.updated_at;
+
+      if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
+      }
+
+      const nowIso = new Date().toISOString();
       client.status = newStatus;
       if (!client.crm) client.crm = {};
       client.crm.status = newStatus;
+      client.updated_at = nowIso;
+
+      const answersPayload = {
+        ...(client.answers || {}),
+        crm: client.crm
+      };
+
+      const baseUpdate = {
+        answers: answersPayload,
+        updated_at: nowIso
+      };
 
       try {
-        const answersPayload = {
-          ...client.answers,
-          crm: client.crm
-        };
-
-        await supabaseClient
+        // Najprej poskusi shraniti v answers.crm.status in (če stolpec obstaja) tudi v stolpec status
+        let res = await supabaseClient
           .from('marketing_questionnaires')
-          .update({
-            answers: answersPayload,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', clientId);
+          .update({ ...baseUpdate, status: newStatus })
+          .eq('id', clientId)
+          .select();
 
-        showToast(`Status naročnika: ${CLIENT_STATUSES[newStatus]?.label || newStatus}`);
+        if (res.error) {
+          // Fallback: če stolpec `status` v tabeli ne obstaja, shrani samo v `answers.crm.status`
+          res = await supabaseClient
+            .from('marketing_questionnaires')
+            .update(baseUpdate)
+            .eq('id', clientId)
+            .select();
+
+          if (res.error) throw res.error;
+        }
+
+        if (!res.data || res.data.length === 0) {
+          throw new Error('Zapis naročnika ni bil najden ali posodobitev ni bila dovoljena.');
+        }
+
+        client.answers = answersPayload;
+        showToast(`Status naročnika shranjen: ${CLIENT_STATUSES[newStatus]?.label || newStatus}`);
         updateTopLevelView();
       } catch (err) {
-        console.error(err);
+        console.error('Napaka pri shranjevanju statusa naročnika:', err);
+        client.status = prevStatus;
+        if (prevCrmStatus === undefined) delete client.crm.status;
+        else client.crm.status = prevCrmStatus;
+        client.updated_at = prevUpdatedAt;
+        showToast('Napaka pri shranjevanju statusa v bazo!');
+        updateTopLevelView();
       }
     }
 
@@ -12756,29 +12793,50 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
           crm: client.crm
         };
 
+        const nowIso = new Date().toISOString();
         const updateData = {
           company_name: newCompany,
           contact_person: newContact,
           email: newEmail,
           website: newWebsite,
           answers: answersPayload,
-          updated_at: new Date().toISOString()
+          updated_at: nowIso
         };
 
-        // Try update with phone column first, fallback if not in Postgres schema
+        // Try update with phone & status columns first, fallback gracefully if either column is missing in Postgres schema
         let res = await supabaseClient
           .from('marketing_questionnaires')
-          .update({ ...updateData, phone: newPhone })
-          .eq('id', clientId);
+          .update({ ...updateData, phone: newPhone, status: newStatus })
+          .eq('id', clientId)
+          .select();
+
+        if (res.error) {
+          res = await supabaseClient
+            .from('marketing_questionnaires')
+            .update({ ...updateData, status: newStatus })
+            .eq('id', clientId)
+            .select();
+        }
+
+        if (res.error) {
+          res = await supabaseClient
+            .from('marketing_questionnaires')
+            .update({ ...updateData, phone: newPhone })
+            .eq('id', clientId)
+            .select();
+        }
 
         if (res.error) {
           res = await supabaseClient
             .from('marketing_questionnaires')
             .update(updateData)
-            .eq('id', clientId);
+            .eq('id', clientId)
+            .select();
           if (res.error) throw res.error;
         }
 
+        client.answers = answersPayload;
+        client.updated_at = nowIso;
         showToast('Podatki naročnika so posodobljeni!');
         updateTopLevelView();
       } catch (err) {
