@@ -2976,6 +2976,171 @@
       return { answeredCount: answered, percent, answeredList, missingList, qStatus };
     }
 
+    // Enotni vir resnice za samodejno polnjenje CRM polj iz odgovorov vprašalnika
+    // (uporablja se v UI, pri preverjanju opravljenih korakov `isStepDone` in pri izvozu MD datotek)
+    function formatQ16OrQ6Products(a) {
+      const f = a?.fields || {};
+      const q16 = Array.isArray(a?.q16_products)
+        ? a.q16_products.map(p => (typeof p === 'string' ? p : (p?.name || ''))).filter(Boolean)
+        : [];
+      const prods = q16.length > 0
+        ? q16
+        : [f.q6_top1, f.q6_top2, f.q6_top3, f.q6_top4, f.q6_top5].filter(Boolean);
+      return prods.join(', ');
+    }
+
+    const CRM_DEFAULT_FNS = {
+      'market_research.opportunities.customer_needs': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q11_text) parts.push(f.q11_text);
+        if (c.q11_painpoints?.length) parts.push('Težave in bolečine strank: ' + c.q11_painpoints.join(', '));
+        return parts.join('\n\n');
+      },
+      'market_research.opportunities.differentiation': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q7_text) parts.push(f.q7_text);
+        if (c.q7_advantages?.length) parts.push('Konkurenčne prednosti podjetja: ' + c.q7_advantages.join(', '));
+        return parts.join('\n\n');
+      },
+      'market_research.customer_insights.questions': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q12_text) parts.push(f.q12_text);
+        if (c.q12_questions?.length) parts.push('Pogosta vprašanja:\n• ' + c.q12_questions.join('\n• '));
+        return parts.join('\n\n');
+      },
+      'market_research.customer_insights.objections': (a) => {
+        const c = a?.chips || {};
+        return c.q12_converters?.length ? 'Dejavniki, ki premagajo ugovore:\n• ' + c.q12_converters.join('\n• ') : '';
+      },
+      'brand_strategy.positioning': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q1_text) parts.push(f.q1_text);
+        if (c.q1_business_type?.length) parts.push('Panoga / tip: ' + c.q1_business_type.join(', '));
+        if (c.q1_reach?.length) parts.push('Doseg: ' + c.q1_reach.join(', '));
+        if (f.q5_text || c.q5_price_range?.length) {
+          const p5 = [c.q5_price_range?.join(', '), f.q5_text].filter(Boolean).join(' - ');
+          parts.push('Cenovni razred in pozicioniranje: ' + p5);
+        }
+        return parts.join('\n\n');
+      },
+      'brand_strategy.purpose': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q3_text || c.q3_vision_tags?.length) {
+          const v = [c.q3_vision_tags?.join(', '), f.q3_text].filter(Boolean).join(' - ');
+          parts.push('Poslanstvo in vizija: ' + v);
+        }
+        if (f.q2_text || c.q2_origins?.length) {
+          const o = [c.q2_origins?.join(', '), f.q2_text].filter(Boolean).join(' - ');
+          parts.push('Izvor in razlog nastanka: ' + o);
+        }
+        return parts.join('\n\n');
+      },
+      'brand_strategy.usp': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q7_text) parts.push(f.q7_text);
+        if (c.q7_advantages?.length) parts.push('Prednosti: ' + c.q7_advantages.join(', '));
+        return parts.join('\n\n');
+      },
+      'brand_strategy.target_audience.primary': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q10_text) parts.push(f.q10_text);
+        const dem = [c.q10_audience_type?.join(', '), c.q10_age_group?.join(', ')].filter(Boolean).join(' | Starost: ');
+        if (dem) parts.push('Demografija: ' + dem);
+        return parts.join('\n\n');
+      },
+      'brand_strategy.target_audience.secondary': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q13_text) parts.push(f.q13_text);
+        if (c.q13_future_clients?.length) parts.push('Želeni bodoči segmenti: ' + c.q13_future_clients.join(', '));
+        return parts.join('\n\n');
+      },
+      'brand_strategy.target_audience.problems': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q11_text) parts.push(f.q11_text);
+        if (c.q11_painpoints?.length) parts.push('Težave in izzivi: ' + c.q11_painpoints.join(', '));
+        return parts.join('\n\n');
+      },
+      'brand_strategy.target_audience.motivations': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (c.q12_converters?.length) parts.push('Ključni dejavniki odločitve: ' + c.q12_converters.join(', '));
+        if (f.q9_text || c.q9_feelings?.length) {
+          const feel = [f.q9_text, c.q9_feelings?.join(', ')].filter(Boolean).join(' - ');
+          parts.push('Želeni občutki ob nakupu: ' + feel);
+        }
+        return parts.join('\n\n');
+      },
+      'brand_strategy.personality': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        const words = [f.q17_word1, f.q17_word2, f.q17_word3].filter(Boolean).join(', ');
+        if (words) parts.push('3 ključne besede: ' + words);
+        if (f.q18_text || c.q18_impressions?.length) {
+          const imp = [c.q18_impressions?.join('; '), f.q18_text].filter(Boolean).join(' - ');
+          parts.push('Želeni vtis: ' + imp);
+        }
+        if (f.q4_text || c.q4_values?.length) {
+          const val = [c.q4_values?.join(', '), f.q4_text].filter(Boolean).join(' - ');
+          parts.push('Vrednote: ' + val);
+        }
+        return parts.join('\n\n');
+      },
+      'brand_strategy.messaging': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q7_text) parts.push('Glavna obljuba / prednost: ' + f.q7_text);
+        if (c.q4_values?.length) parts.push('Temeljna načela: ' + c.q4_values.join(', '));
+        if (f.q3_text) parts.push('Vizija: ' + f.q3_text);
+        return parts.join('\n\n');
+      },
+      'brand_strategy.tone_of_voice.words_to_use': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (c.q19_address_form?.length) parts.push('Nagovor: ' + c.q19_address_form.join(', '));
+        if (c.q19_tone_chips?.length) parts.push('Slog in ton: ' + c.q19_tone_chips.join(', '));
+        if (f.q19_text) parts.push(f.q19_text);
+        return parts.join('\n\n');
+      },
+      'brand_strategy.restrictions': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (c.q20_nogo?.length) parts.push(c.q20_nogo.join(', '));
+        if (f.q20_text) parts.push(f.q20_text);
+        return parts.join('\n\n');
+      },
+      'content_strategy.content_direction.themes': (a) => {
+        const f = a?.fields || {}, parts = [];
+        const prodsStr = formatQ16OrQ6Products(a);
+        if (prodsStr) parts.push('TOP ponudba / produkti: ' + prodsStr);
+        if (f.q1_text) parts.push('Primarna dejavnost: ' + f.q1_text);
+        return parts.join('\n\n');
+      },
+      'content_strategy.content_direction.promotional_approach': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q7_text) parts.push('Ključna prednost pri promociji: ' + f.q7_text);
+        if (c.q5_price_range?.length) parts.push('Pozicioniranje cene: ' + c.q5_price_range.join(', '));
+        return parts.join('\n\n');
+      },
+      'content_strategy.objectives_short': (a, crm) => {
+        const prev = crm?.social_media_strategy?.objectives_short;
+        if (prev && prev.trim()) return prev.trim();
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q14_text) parts.push(f.q14_text);
+        if (c.q14_short_goals?.length) parts.push('Kratkoročni cilji (3 meseci):\n• ' + c.q14_short_goals.join('\n• '));
+        return parts.join('\n\n');
+      },
+      'content_strategy.objectives_long': (a, crm) => {
+        const prev = crm?.social_media_strategy?.objectives_long;
+        if (prev && prev.trim()) return prev.trim();
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (f.q15_text) parts.push(f.q15_text);
+        if (c.q15_long_goals?.length) parts.push('Dolgoročni cilji (1–2 leti):\n• ' + c.q15_long_goals.join('\n• '));
+        return parts.join('\n\n');
+      },
+      'production_guidelines.resources.products': (a) => formatQ16OrQ6Products(a),
+      'production_guidelines.restrictions.cannot_film': (a) => {
+        const f = a?.fields || {}, c = a?.chips || {}, parts = [];
+        if (c.q20_nogo?.length) parts.push(c.q20_nogo.join(', '));
+        if (f.q20_text) parts.push(f.q20_text);
+        return parts.join('\n\n');
+      }
+    };
+
     // Helper to evaluate if a smart field is filled (either customized in CRM or from questionnaire default)
     function isSmartFieldFilled(client, parentPath, fieldName, defaultFn) {
       if (!client) return false;
@@ -2991,8 +3156,9 @@
       } else if (val !== undefined && val !== null && String(val).trim().length > 0) {
         return true;
       }
-      if (defaultFn) {
-        const qVal = defaultFn(client.answers || {});
+      const effectiveDefaultFn = defaultFn || CRM_DEFAULT_FNS[`${parentPath}.${fieldName}`];
+      if (effectiveDefaultFn) {
+        const qVal = effectiveDefaultFn(client.answers || {}, client.crm || {});
         if (Array.isArray(qVal)) {
           if (qVal.length > 0) return true;
         } else if (qVal && String(qVal).trim().length > 0) {
@@ -3021,28 +3187,28 @@
           const comps = crm.market_research?.competitors || [];
           if (comps.length === 0) return false;
           const hasTrends = isSmartFieldFilled(client, 'market_research.opportunities', 'trends');
-          const hasNeeds = isSmartFieldFilled(client, 'market_research.opportunities', 'customer_needs', (a) => (a.fields?.q11_text || a.chips?.q11_painpoints?.join('')));
+          const hasNeeds = isSmartFieldFilled(client, 'market_research.opportunities', 'customer_needs');
           const hasContentOpps = isSmartFieldFilled(client, 'market_research.opportunities', 'content_opps');
-          const hasDiff = isSmartFieldFilled(client, 'market_research.opportunities', 'differentiation', (a) => (a.fields?.q7_text || a.chips?.q7_advantages?.join('')));
-          const hasQuestions = isSmartFieldFilled(client, 'market_research.customer_insights', 'questions', (a) => (a.fields?.q12_text || a.chips?.q12_questions?.join('')));
-          const hasObjections = isSmartFieldFilled(client, 'market_research.customer_insights', 'objections', (a) => a.chips?.q12_converters?.join(''));
+          const hasDiff = isSmartFieldFilled(client, 'market_research.opportunities', 'differentiation');
+          const hasQuestions = isSmartFieldFilled(client, 'market_research.customer_insights', 'questions');
+          const hasObjections = isSmartFieldFilled(client, 'market_research.customer_insights', 'objections');
           return Boolean(hasTrends && hasNeeds && hasContentOpps && hasDiff && hasQuestions && hasObjections);
         }
 
         case 'brand_strategy': {
-          const hasPos = isSmartFieldFilled(client, 'brand_strategy', 'positioning', (a) => a.fields?.q1_text);
-          const hasPurpose = isSmartFieldFilled(client, 'brand_strategy', 'purpose', (a) => (a.fields?.q3_text || a.fields?.q2_text));
-          const hasUsp = isSmartFieldFilled(client, 'brand_strategy', 'usp', (a) => a.fields?.q7_text);
-          const hasPrimary = isSmartFieldFilled(client, 'brand_strategy.target_audience', 'primary', (a) => a.fields?.q10_text);
-          const hasSecondary = isSmartFieldFilled(client, 'brand_strategy.target_audience', 'secondary', (a) => a.fields?.q13_text);
-          const hasProblems = isSmartFieldFilled(client, 'brand_strategy.target_audience', 'problems', (a) => a.fields?.q11_text);
-          const hasMotivations = isSmartFieldFilled(client, 'brand_strategy.target_audience', 'motivations', (a) => (a.chips?.q12_converters?.join('') || a.fields?.q9_text));
-          const hasPersonality = isSmartFieldFilled(client, 'brand_strategy', 'personality', (a) => (a.fields?.q17_word1 || a.fields?.q18_text));
-          const hasMessaging = isSmartFieldFilled(client, 'brand_strategy', 'messaging', (a) => (a.fields?.q7_text || a.fields?.q3_text));
-          const hasWordsUse = isSmartFieldFilled(client, 'brand_strategy.tone_of_voice', 'words_to_use', (a) => (a.chips?.q19_address_form?.join('') || a.fields?.q19_text));
+          const hasPos = isSmartFieldFilled(client, 'brand_strategy', 'positioning');
+          const hasPurpose = isSmartFieldFilled(client, 'brand_strategy', 'purpose');
+          const hasUsp = isSmartFieldFilled(client, 'brand_strategy', 'usp');
+          const hasPrimary = isSmartFieldFilled(client, 'brand_strategy.target_audience', 'primary');
+          const hasSecondary = isSmartFieldFilled(client, 'brand_strategy.target_audience', 'secondary');
+          const hasProblems = isSmartFieldFilled(client, 'brand_strategy.target_audience', 'problems');
+          const hasMotivations = isSmartFieldFilled(client, 'brand_strategy.target_audience', 'motivations');
+          const hasPersonality = isSmartFieldFilled(client, 'brand_strategy', 'personality');
+          const hasMessaging = isSmartFieldFilled(client, 'brand_strategy', 'messaging');
+          const hasWordsUse = isSmartFieldFilled(client, 'brand_strategy.tone_of_voice', 'words_to_use');
           const hasWordsAvoid = isSmartFieldFilled(client, 'brand_strategy.tone_of_voice', 'words_to_avoid');
-          const hasRules = isSmartFieldFilled(client, 'brand_strategy.tone_of_voice', 'rules');
-          return Boolean(hasPos && hasPurpose && hasUsp && hasPrimary && hasSecondary && hasProblems && hasMotivations && hasPersonality && hasMessaging && hasWordsUse && hasWordsAvoid && hasRules);
+          const hasRestrictions = isSmartFieldFilled(client, 'brand_strategy', 'restrictions');
+          return Boolean(hasPos && hasPurpose && hasUsp && hasPrimary && hasSecondary && hasProblems && hasMotivations && hasPersonality && hasMessaging && hasWordsUse && hasWordsAvoid && hasRestrictions);
         }
 
         case 'social_strategy': {
@@ -3054,12 +3220,12 @@
         case 'content_strategy': {
           const pillars = (crm.content_strategy?.content_pillars || []).filter(p => p.key);
           if (pillars.length === 0) return false;
-          const hasThemes = isSmartFieldFilled(client, 'content_strategy.content_direction', 'themes', (a) => a.fields?.q1_text);
+          const hasThemes = isSmartFieldFilled(client, 'content_strategy.content_direction', 'themes');
           const hasRecurring = isSmartFieldFilled(client, 'content_strategy.content_direction', 'recurring_topics');
           const hasEdu = isSmartFieldFilled(client, 'content_strategy.content_direction', 'educational_approach');
-          const hasPromo = isSmartFieldFilled(client, 'content_strategy.content_direction', 'promotional_approach', (a) => a.fields?.q7_text);
-          const hasShort = isSmartFieldFilled(client, 'content_strategy', 'objectives_short', (a) => (crm.social_media_strategy?.objectives_short || a.fields?.q14_text || a.chips?.q14_short_goals?.join('')));
-          const hasLong = isSmartFieldFilled(client, 'content_strategy', 'objectives_long', (a) => (crm.social_media_strategy?.objectives_long || a.fields?.q15_text || a.chips?.q15_long_goals?.join('')));
+          const hasPromo = isSmartFieldFilled(client, 'content_strategy.content_direction', 'promotional_approach');
+          const hasShort = isSmartFieldFilled(client, 'content_strategy', 'objectives_short');
+          const hasLong = isSmartFieldFilled(client, 'content_strategy', 'objectives_long');
           const kpis = crm.content_strategy?.kpis || crm.social_media_strategy?.kpis || [];
           return Boolean(hasThemes && hasRecurring && hasEdu && hasPromo && hasShort && hasLong && kpis.length > 0);
         }
@@ -3068,11 +3234,11 @@
           const hasPeople = isSmartFieldFilled(client, 'production_guidelines.resources', 'people');
           const hasLocations = isSmartFieldFilled(client, 'production_guidelines.resources', 'locations');
           const hasAssetsLink = Boolean(crm.production_guidelines?.resources?.assets_link?.trim());
-          const hasProducts = isSmartFieldFilled(client, 'production_guidelines.resources', 'products', (a) => (a.fields?.q6_top1 || a.q16_products?.join('')));
+          const hasProducts = isSmartFieldFilled(client, 'production_guidelines.resources', 'products');
           const hasVideoStyle = isSmartFieldFilled(client, 'production_guidelines.rules', 'video_style');
           const hasEditing = isSmartFieldFilled(client, 'production_guidelines.rules', 'editing');
           const hasSound = isSmartFieldFilled(client, 'production_guidelines.rules', 'sound');
-          const hasCannotFilm = isSmartFieldFilled(client, 'production_guidelines.restrictions', 'cannot_film', (a) => (a.chips?.q20_nogo?.join('') || a.fields?.q20_text));
+          const hasCannotFilm = isSmartFieldFilled(client, 'production_guidelines.restrictions', 'cannot_film');
           return Boolean(hasPeople && hasLocations && hasAssetsLink && hasProducts && hasVideoStyle && hasEditing && hasSound && hasCannotFilm);
         }
 
@@ -4551,7 +4717,8 @@
       }
 
       // 3. Fallback to client's questionnaire answer
-      const qVal = defaultFn ? defaultFn(client.answers || {}) : '';
+      const effectiveDefaultFn = defaultFn || CRM_DEFAULT_FNS[`${parentPath}.${fieldName}`];
+      const qVal = effectiveDefaultFn ? effectiveDefaultFn(client.answers || {}, client.crm || {}) : '';
       if (qVal && typeof qVal === 'string' && qVal.trim().length > 0) {
         return {
           value: qVal.trim(),
@@ -6830,6 +6997,7 @@
 
       client.crm[fieldPath] = value;
       scheduleAutoSave();
+      updateWorkspaceTodoStatus(client);
     }
 
     function handleAutoSaveCrmSubfield(parentPath, fieldName, value) {
@@ -6871,6 +7039,7 @@
       }
 
       scheduleAutoSave();
+      updateWorkspaceTodoStatus(client);
     }
 
     function restoreQuestionnaireAnswer(parentPath, fieldName) {
@@ -7172,6 +7341,7 @@
         client.answers = answersPayload;
         // Recalculate stats
         client.strategyStats = calculateStrategyStats(client.crm, client.answers);
+        updateWorkspaceTodoStatus(client);
 
         if (indicator) {
           indicator.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Vsi podatki shranjeni v bazi`;
@@ -7264,6 +7434,7 @@
       if (!client.crm.discovery_notes) client.crm.discovery_notes = {};
       client.crm.discovery_notes[qNum] = noteValue;
       scheduleAutoSave();
+      updateWorkspaceTodoStatus(client);
     }
 
     // Competitors helpers
@@ -7808,6 +7979,7 @@
       if (!p) return;
       p[field] = val;
       scheduleAutoSave();
+      updateWorkspaceTodoStatus(client);
     }
 
     function handleDeletePillar(idx) {
@@ -8000,6 +8172,7 @@
       if (!client?.crm?.social_media_strategy?.platforms?.[idx]) return;
       client.crm.social_media_strategy.platforms[idx][field] = val;
       scheduleAutoSave();
+      updateWorkspaceTodoStatus(client);
     }
 
     // KPI Helpers (Vsebinska strategija)
@@ -8034,6 +8207,7 @@
       if (!client.crm.content_strategy.kpis[idx]) return;
       client.crm.content_strategy.kpis[idx][field] = val;
       scheduleAutoSave();
+      updateWorkspaceTodoStatus(client);
     }
 
     function handleDeleteKpi(idx) {
@@ -8079,6 +8253,7 @@
       if (!client?.crm?.performance?.[idx]) return;
       client.crm.performance[idx][field] = val;
       scheduleAutoSave();
+      updateWorkspaceTodoStatus(client);
     }
 
     function handleDeletePerfMonth(idx) {
@@ -13320,7 +13495,8 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
 
     // Helper to extract effective value from CRM or questionnaire default
     function getMdFieldVal(client, parentPath, fieldName, defaultFn) {
-      const state = getCrmFieldState(client, parentPath, fieldName, defaultFn);
+      const effectiveDefaultFn = defaultFn || CRM_DEFAULT_FNS[`${parentPath}.${fieldName}`];
+      const state = getCrmFieldState(client, parentPath, fieldName, effectiveDefaultFn);
       return (state && state.value) ? String(state.value).trim() : '';
     }
 
@@ -13371,9 +13547,9 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
 
       md += `## 1.2 Tržne priložnosti & Vrzeli\n`;
       const trends = getMdFieldVal(client, 'market_research.opportunities', 'trends');
-      const needs = getMdFieldVal(client, 'market_research.opportunities', 'customer_needs', (a) => (a.fields?.q11_text || a.chips?.q11_painpoints?.join(', ')));
+      const needs = getMdFieldVal(client, 'market_research.opportunities', 'customer_needs');
       const opps = getMdFieldVal(client, 'market_research.opportunities', 'content_opps');
-      const diff = getMdFieldVal(client, 'market_research.opportunities', 'differentiation', (a) => (a.fields?.q7_text || a.chips?.q7_advantages?.join(', ')));
+      const diff = getMdFieldVal(client, 'market_research.opportunities', 'differentiation');
 
       md += `- **Tržni trendi v panogi:**\n  ${trends ? trends.replace(/\n/g, '\n  ') : '/'}\n\n`;
       md += `- **Nezadovoljene potrebe kupcev:**\n  ${needs ? needs.replace(/\n/g, '\n  ') : '/'}\n\n`;
@@ -13381,8 +13557,8 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
       md += `- **Potencial za diferenciacijo (Zakaj smo 10x boljši):**\n  ${diff ? diff.replace(/\n/g, '\n  ') : '/'}\n\n`;
 
       md += `## 1.3 Poglobljen vpogled v kupce (Customer Insights)\n`;
-      const qCust = getMdFieldVal(client, 'market_research.customer_insights', 'questions', (a) => (a.fields?.q12_text || a.chips?.q12_questions?.join(', ')));
-      const objCust = getMdFieldVal(client, 'market_research.customer_insights', 'objections', (a) => (a.chips?.q12_converters?.join(', ')));
+      const qCust = getMdFieldVal(client, 'market_research.customer_insights', 'questions');
+      const objCust = getMdFieldVal(client, 'market_research.customer_insights', 'objections');
 
       md += `- **Pogosta vprašanja strank:**\n  ${qCust ? qCust.replace(/\n/g, '\n  ') : '/'}\n\n`;
       md += `- **Glavni nakupni ugovori (Kaj jih zadržuje pred nakupom):**\n  ${objCust ? objCust.replace(/\n/g, '\n  ') : '/'}\n\n`;
@@ -13395,19 +13571,19 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
       md += `# 2. STRATEGIJA ZNAMKE (Korak 3)\n\n`;
 
       md += `## 2.1 Pozicioniranje & Poslanstvo\n`;
-      const pos = getMdFieldVal(client, 'brand_strategy', 'positioning', (a) => a.fields?.q1_text);
-      const purpose = getMdFieldVal(client, 'brand_strategy', 'purpose', (a) => (a.fields?.q3_text || a.fields?.q2_text));
-      const usp = getMdFieldVal(client, 'brand_strategy', 'usp', (a) => a.fields?.q7_text);
+      const pos = getMdFieldVal(client, 'brand_strategy', 'positioning');
+      const purpose = getMdFieldVal(client, 'brand_strategy', 'purpose');
+      const usp = getMdFieldVal(client, 'brand_strategy', 'usp');
 
       md += `### Tržno pozicioniranje (Brand Positioning)\n${pos || '/'}\n\n`;
       md += `### Poslanstvo & Namen (Brand Purpose)\n${purpose || '/'}\n\n`;
       md += `### Edinstvena prodajna prednost (USP)\n${usp || '/'}\n\n`;
 
       md += `## 2.2 Ciljna skupina & Persona\n`;
-      const pAud = getMdFieldVal(client, 'brand_strategy.target_audience', 'primary', (a) => a.fields?.q10_text);
-      const sAud = getMdFieldVal(client, 'brand_strategy.target_audience', 'secondary', (a) => a.fields?.q13_text);
-      const pains = getMdFieldVal(client, 'brand_strategy.target_audience', 'problems', (a) => a.fields?.q11_text);
-      const motives = getMdFieldVal(client, 'brand_strategy.target_audience', 'motivations', (a) => (a.chips?.q12_converters?.join(', ') || a.fields?.q9_text));
+      const pAud = getMdFieldVal(client, 'brand_strategy.target_audience', 'primary');
+      const sAud = getMdFieldVal(client, 'brand_strategy.target_audience', 'secondary');
+      const pains = getMdFieldVal(client, 'brand_strategy.target_audience', 'problems');
+      const motives = getMdFieldVal(client, 'brand_strategy.target_audience', 'motivations');
 
       md += `- **Primarna ciljna skupina (Idealni kupec):**\n  ${pAud ? pAud.replace(/\n/g, '\n  ') : '/'}\n\n`;
       md += `- **Sekundarna / bodoča ciljna skupina:**\n  ${sAud ? sAud.replace(/\n/g, '\n  ') : '/'}\n\n`;
@@ -13415,20 +13591,20 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
       md += `- **Nakupni motivi (Zakaj se odločijo za nakup):**\n  ${motives ? motives.replace(/\n/g, '\n  ') : '/'}\n\n`;
 
       md += `## 2.3 Osebnost & Ključna sporočila\n`;
-      const personality = getMdFieldVal(client, 'brand_strategy', 'personality', (a) => (a.fields?.q17_word1 || a.fields?.q18_text));
-      const messaging = getMdFieldVal(client, 'brand_strategy', 'messaging', (a) => (a.fields?.q7_text || a.fields?.q3_text));
+      const personality = getMdFieldVal(client, 'brand_strategy', 'personality');
+      const messaging = getMdFieldVal(client, 'brand_strategy', 'messaging');
 
       md += `### Osebnost znamke (Brand Personality)\n${personality || '/'}\n\n`;
       md += `### Glavna sporočila (Key Messaging)\n${messaging || '/'}\n\n`;
 
       md += `## 2.4 Ton komunikacije & Omejitve (Tone of Voice)\n`;
-      const wordsUse = getMdFieldVal(client, 'brand_strategy.tone_of_voice', 'words_to_use', (a) => (a.chips?.q19_address_form?.join(', ') || a.fields?.q19_text));
+      const wordsUse = getMdFieldVal(client, 'brand_strategy.tone_of_voice', 'words_to_use');
       const wordsAvoid = getMdFieldVal(client, 'brand_strategy.tone_of_voice', 'words_to_avoid');
-      const rulesTone = getMdFieldVal(client, 'brand_strategy.tone_of_voice', 'rules');
+      const restrictions = getMdFieldVal(client, 'brand_strategy', 'restrictions');
 
       md += `- **Besede in izrazi za UPORABO (Power words):**\n  ${wordsUse ? wordsUse.replace(/\n/g, '\n  ') : '/'}\n\n`;
       md += `- **Prepovedane besede in fraze (Words to Avoid):**\n  ${wordsAvoid ? wordsAvoid.replace(/\n/g, '\n  ') : '/'}\n\n`;
-      md += `- **Pravila komuniciranja:**\n  ${rulesTone ? rulesTone.replace(/\n/g, '\n  ') : '/'}\n\n`;
+      md += `- **Prepovedane teme (No-Go cone):**\n  ${restrictions ? restrictions.replace(/\n/g, '\n  ') : '/'}\n\n`;
 
       md += `---\n\n`;
 
@@ -13506,10 +13682,10 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
       }
 
       md += `## 4.2 Vsebinska usmeritev & Pristop\n`;
-      const themes = getMdFieldVal(client, 'content_strategy.content_direction', 'themes', (a) => a.fields?.q1_text);
+      const themes = getMdFieldVal(client, 'content_strategy.content_direction', 'themes');
       const recurring = getMdFieldVal(client, 'content_strategy.content_direction', 'recurring_topics');
       const eduApp = getMdFieldVal(client, 'content_strategy.content_direction', 'educational_approach');
-      const promoApp = getMdFieldVal(client, 'content_strategy.content_direction', 'promotional_approach', (a) => a.fields?.q7_text);
+      const promoApp = getMdFieldVal(client, 'content_strategy.content_direction', 'promotional_approach');
 
       md += `- **Glavne komunikacijske teme:**\n  ${themes ? themes.replace(/\n/g, '\n  ') : '/'}\n\n`;
       md += `- **Ponavljajoče se rubrike (Recurring formats):**\n  ${recurring ? recurring.replace(/\n/g, '\n  ') : '/'}\n\n`;
@@ -13517,8 +13693,8 @@ Odgovori se samodejno sproti shranjujejo. Hvala za vaš čas!`;
       md += `- **Prodajni pristop (Promotional):**\n  ${promoApp ? promoApp.replace(/\n/g, '\n  ') : '/'}\n\n`;
 
       md += `## 4.3 Marketinški cilji\n`;
-      const shortGoals = getMdFieldVal(client, 'content_strategy', 'objectives_short', (a) => (crm.social_media_strategy?.objectives_short || a.fields?.q14_text || a.chips?.q14_short_goals?.join(', ')));
-      const longGoals = getMdFieldVal(client, 'content_strategy', 'objectives_long', (a) => (crm.social_media_strategy?.objectives_long || a.fields?.q15_text || a.chips?.q15_long_goals?.join(', ')));
+      const shortGoals = getMdFieldVal(client, 'content_strategy', 'objectives_short');
+      const longGoals = getMdFieldVal(client, 'content_strategy', 'objectives_long');
 
       md += `- **Kratkoročni cilji (Prvi 3 meseci):**\n  ${shortGoals ? shortGoals.replace(/\n/g, '\n  ') : '/'}\n\n`;
       md += `- **Dolgoročni cilji (1–2 leti):**\n  ${longGoals ? longGoals.replace(/\n/g, '\n  ') : '/'}\n\n`;
